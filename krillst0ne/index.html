@@ -349,7 +349,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1795987854";
+const BUILD="1795988212";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -657,7 +657,7 @@ function resolve(m){if(S.phase!=="input")return;S.phase="reveal";$("ans").blur()
 $("next").onclick=()=>{if(S.phase!=="result")return;audio();if(S.i<6)startRound(S.i+1);else finish()};
 $("begin").onclick=()=>{if(S.res.length>=7||!DAY)return;if(!GUEST&&!$("who").value){showWho(true);$("sub").textContent="PICK YOUR NAME FIRST";$("who").focus();return}audio();show("title",false);show("hud",true);show("snd",true);if(!S.res.length)splash();startRound(S.res.length)};
 function finish(){droneStop();S.phase="end";S.gatesHold=null;show("res",false);show("next",false);S.surf={d0:S.depth,t0:performance.now(),T:RM?400:2100};/* a 500+ finish hands straight to the 500 Club cutscene (under 100: the BEACHED whale) as the shrimp reaches the surface, and the results build underneath it. Depth goes to 0 so the view stays at the surface after the rise (the rise itself runs from S.surf.d0) */
-  let k5=false;try{const w=GUEST?"":$("who").value;if(window.KS500&&(S.score>=500||S.score<100)&&(GUEST||w)){k5=true;S.depth=0;const hi=S.score>=500;setTimeout(()=>{const y=H*.6-S.cam*PPM,f=GUEST?"Jay":w;hi?KS500.play(w,S.score,DIVE_N,f,S.gold,y):KS500.beach(w,S.score,DIVE_N,f,y)},RM?450:2150)}}catch(e){}
+  let k5=false;try{const w=GUEST?"":$("who").value;if(window.KS500&&(S.score>=500||S.score<100)&&(GUEST||w)){k5=true;S.depth=0;const hi=S.score>=500;setTimeout(()=>{const y=H*.6-S.cam*PPM,f=GUEST?"Jay":w;hi?KS500.play(w,S.score,DIVE_N,f,S.gold,y):KS500.beach(w,S.score,DIVE_N,GUEST?"":w,y)},RM?450:2150)}}catch(e){}
   pips();setTimeout(buildEnd,k5?(RM?750:2500):(RM?300:2000));
   /* 500 CLUB: every time a named player finishes a dive on 500+, the mermaid cutscene plays over the results */
 }
@@ -670,7 +670,7 @@ function buildEnd(){
   $("bear").innerHTML=BEAR.map(x=>"<tr"+(x===b?" class=\"on\"":"")+"><td>"+x[0]+(x[1]===700?"+":"–"+x[1])+"</td><td>"+x[2]+"</td></tr>").join("");
   $("catch").innerHTML=S.res.map((r,i)=>{const d=DAY[r.round];let h="";for(const p of ORDER.slice().reverse()){const T=TIERS[p];if(!(d.t[p]||"").split(";").filter(Boolean).length)continue;h+="<h3 style=\"color:"+T.c+"\">"+T.e+" "+T.n+" · +"+p+" · "+(function(){const all=d.t[p].split(";").filter(Boolean).map(e=>e.split("|")[0]);let show=all.slice(0,150);if(r.pts===p&&!show.includes(r.name))show.unshift(r.name);return all.length+"</h3><p>"+show.map(n=>n===r.name&&r.pts===p?"<mark>"+esc(n)+" · YOU</mark>":esc(n)).join(", ")+(all.length>show.length?" <b>and "+(all.length-show.length).toLocaleString("en-US")+" more</b>":"")+"</p>"})();for(const n in d.notes){if(d.t[p].split(";").some(e=>e.split("|")[0]===n))h+="<i>"+esc(n)+": "+esc(d.notes[n])+"</i>"}}
     return"<details><summary><span>"+TIERS[r.pts].e+"</span><span><small>"+esc(r.q)+"</small><span>"+esc(r.name)+"</span></span><b>"+r.pts+"</b></summary><div class=\"al\">"+h+"</div></details>"}).join("");
-  $("shareOut").style.display="none";$("copy").textContent="COPY RESULT";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500;b5.style.display=window.KS500&&(hi||S.score<100)&&(GUEST||w)?"block":"none";b5.textContent=hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST?"Jay":w;hi?KS500.play(w,S.score,DIVE_N,f,S.gold):KS500.beach(w,S.score,DIVE_N,f)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";loadBoard()}else postScore();showCurve();$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
+  $("shareOut").style.display="none";$("copy").textContent="COPY RESULT";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500;b5.style.display=window.KS500&&(hi||S.score<100)&&(GUEST||w)?"block":"none";b5.textContent=hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST?"Jay":w;hi?KS500.play(w,S.score,DIVE_N,f,S.gold):KS500.beach(w,S.score,DIVE_N,GUEST?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";loadBoard()}else postScore();showCurve();$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
 function copyText(txt,btn,done,box){const fall=()=>{if(box){box.value=txt;box.style.display="block";box.focus();box.select()}btn.textContent="SELECT AND COPY BELOW"};try{navigator.clipboard.writeText(txt).then(()=>{btn.textContent=done},fall)}catch(e){fall()}}
 $("guestLink").onclick=()=>copyText("Try today's krillst0ne dive: https://jaystone9.github.io/krillion-club/krillst0ne/guest/",$("guestLink"),"LINK COPIED ✓",$("shareOut"));
 if(GUEST)$("tag").textContent="THE DAILY DIVE · GUEST";else $("tag").textContent=G.tag;
@@ -1034,6 +1034,7 @@ function play(name,score,dive,face,gold,surfY){
    hand-off and sound path as the 500 Club scene above. ---------- */
 const WW=64,WHT=32,WAX=32,WAY=17,WFX=51,WFY=15,BT0=7.5;
 const TLW={uh:.5,inf:.9,poof:2.2,swim:2.8,slide:5.9,thud:6.55,cont:9.8};
+let PLAINW=false;
 const whC=document.createElement("canvas");whC.width=WW;whC.height=WHT;
 const whS=document.createElement("canvas");whS.width=WW;whS.height=WHT;
 const k5b=document.getElementById("k5b"),k5bs=document.getElementById("k5bs");
@@ -1051,8 +1052,9 @@ function buildWhale(t,tp){
   for(let x=9;x<=60;x++){const h=x<50?2+9*Math.sin(Math.PI/2*(x-9)/41):11*Math.sqrt(Math.max(0,1-((x-50)/10.5)**2));if(h<.6)continue;const top=Math.round(17-h*.9),bot=Math.round(17+h*.75);
     for(let y=top;y<=bot;y++){let c="#4f7393";if(y===top)c="#7fa3c0";else if(y>18&&x>16)c=((y-17)%2)?"#d8e6ec":"#a9c2cc";else if((x*5+y*3)%17===0)c="#5f86a6";f(x,y,c)}}
   for(let i=0;i<5;i++)for(let j=0;j<=i;j++)f(35+i+j*.4,24+j,"#3d5c78");
-  /* the ring the face sits in */
-  for(let y=4;y<27;y++)for(let x=40;x<62;x++)if((x+.5-WFX)**2+(y+.5-WFY)**2<=81)f(x,y,"#0b1c24");
+  /* the ring the face sits in; a guest gets a plain whale with its own eye and grin instead */
+  if(PLAINW){f(52,12,"#0b1c24");f(53,12,"#0b1c24");f(52,13,"#0b1c24");f(53,13,"#0b1c24");f(52,12,"#ffffff");for(let x=46;x<=59;x++)f(x,Math.round(20-(x-46)*.08+(x>56?(x-56)*.3:0)),"#2b3f52")}
+  else for(let y=4;y<27;y++)for(let x=40;x<62;x++)if((x+.5-WFX)**2+(y+.5-WFY)**2<=81)f(x,y,"#0b1c24");
   outlineG(whC)}
 function whaleSil(){const g=whS.getContext("2d");g.clearRect(0,0,WW,WHT);g.drawImage(whC,0,0);g.globalCompositeOperation="source-in";g.fillStyle="#fff8d8";g.fillRect(0,0,WW,WHT);g.globalCompositeOperation="source-over"}
 /* the beach: sand rising from the water at shoreX, wet edge, foam, one palm */
@@ -1116,7 +1118,7 @@ function frameW(now){
   rings=rings.filter(r=>now-r.t0<r.T);
   const drawW=()=>{cx.save();cx.translate(Math.round(mx),Math.round(my));if(rot)cx.rotate(rot);
     if(form==="shrimp"&&!sil){const s=P*shS,fr=(Math.floor(Ts*5)&1)+((Math.floor(Ts*2.2)&1)<<1);cx.scale(sx*s,s);cx.drawImage(SH[fr][0],-9,-7);if(blue>0){cx.globalAlpha=blue*.85;cx.drawImage(SHB[fr],-9,-7);cx.globalAlpha=1}}
-    else{cx.scale(P,P);if(sil)cx.drawImage(whS,-WAX,-WAY);else{cx.drawImage(whC,-WAX,-WAY);if(faceC)cx.drawImage(faceC,WFX-8-WAX,WFY-8-WAY,16,16)}}
+    else{cx.scale(P,P);if(sil)cx.drawImage(whS,-WAX,-WAY);else{cx.drawImage(whC,-WAX,-WAY);if(faceC&&!PLAINW)cx.drawImage(faceC,WFX-8-WAX,WFY-8-WAY,16,16)}}
     cx.restore()};
   if(form==="whale"&&!sil&&my+10*P>surf){cx.save();cx.beginPath();cx.rect(-50,-50,W+100,surf+50);cx.clip();drawW();cx.restore();cx.save();cx.beginPath();cx.rect(-50,surf,W+100,H+100);cx.clip();cx.globalAlpha=.45;drawW();cx.restore()}else drawW();
   {const xe=Math.min(W,shoreX+4*P/SLOPE);for(let x=0;x<xe;x+=P){const y=surf+Math.round(Math.sin(x*.045+Ts*3))*P;blk(x,y-P,"#bfeee6");if((x/P|0)%5===0)blk(x,y-2*P,"#ffffff")}}
@@ -1128,14 +1130,15 @@ function frameW(now){
   if(hudA>0){cx.globalAlpha=hudA;txt("KRILLST0NE #"+DIVE+(NU?" · "+NU:""),W/2,30,13,"#fff1dc","center",1);txt(String(SCORE),W/2,74,44,"#dfe8ec","center",1);txt("SHALLOWS",W/2,106,13,"#fff1dc","center",1);cx.globalAlpha=1}
   raf=requestAnimationFrame(frameW)}
 function beach(name,score,dive,face,surfY){
-  if(open)return;S0OFF=0;NAME=name;SCORE=score;DIVE=dive;GOLD=false;open=true;
+  if(open)return;S0OFF=0;PLAINW=!face;NAME=name;SCORE=score;DIVE=dive;GOLD=false;open=true;
   fired={};sparks=[];rings=[];fishes=[];labels=[];notes=[];flash=0;shake=0;
   size();if(typeof surfY==="number"&&isFinite(surfY))S0OFF=Math.max(-H*.6,Math.min(H*.4,surfY-H*.6));skip.style.display="block";cont.style.display="none";
   cv.style.filter="";cv.style.transform="";k5b.classList.remove("show");k5bs.textContent=(name?name.toUpperCase()+" · ":"")+score+" · KRILLST0NE #"+dive;
-  loadFace(face||name,()=>{if(!open)return;
+  const go=()=>{if(!open)return;
     try{if(typeof AC!=="undefined"&&AC&&MG){if(AC.state==="suspended")AC.resume();if(!NZ){const n=AC.sampleRate;NZ=AC.createBuffer(1,n,n);const q=NZ.getChannelData(0);for(let i=0;i<n;i++)q[i]=Math.random()*2-1}OUT=AC.createGain();OUT.gain.value=.7;OUT.connect(MG);B=AC.currentTime+.03}}catch(e){OUT=null}
     t0=performance.now()+30;last=t0;if(OUT)musicW();timers=[];
-    cancelAnimationFrame(raf);raf=requestAnimationFrame(frameW);ov.classList.add("on");ov.setAttribute("aria-hidden","false")})}
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(frameW);ov.classList.add("on");ov.setAttribute("aria-hidden","false")};
+  if(face)loadFace(face,go);else go()}
 window.KS500={play,beach,eligible:(name,score)=>!!name&&(score>=500||score<100)};
 })();
 </script>
