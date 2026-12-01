@@ -165,7 +165,24 @@ summary b{font-variant-numeric:tabular-nums;color:var(--amber)}
 body.guest .clubonly,body.guest .who,body.guest #whoSet{display:none!important}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{margin-top:10px}
 .reponly{display:none!important}.replay .reponly{display:inline!important}
-#pastCt{color:var(--amber)}
+#pastCt{color:#a9c4c7}
+/* results-screen buttons, Option A (Nov 30): sections with a color and an icon per kind of action. amber = your dive, mint = keep diving, violet = groups, grey = links out of the game. Icons are CSS masks so text changes ("COPIED ✓") keep them. */
+.sec{font-family:var(--display);font-size:10px;letter-spacing:.22em;margin:20px 0 0}
+.two .btn{display:flex;align-items:center;justify-content:center;gap:10px}
+#copy::before,#shareBtn::before{content:"";width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#copy{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22square%22%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%2212%22%20height%3D%2212%22%2F%3E%3Cpath%20d%3D%22M16%208V4H4v12h4%22%2F%3E%3C%2Fsvg%3E")}#shareBtn{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22square%22%3E%3Cpath%20d%3D%22M12%203v12M7%208l5-5%205%205%22%2F%3E%3Cpath%20d%3D%22M5%2013v8h14v-8%22%2F%3E%3C%2Fsvg%3E")}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin-top:8px;padding:10px 14px;text-align:left;color:var(--foam);font:inherit;background:transparent;border:2px solid var(--c);cursor:pointer}
+.row::before{content:"";flex:none;width:26px;height:26px;background:var(--c);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.row .lbl{display:block;font-family:var(--display);font-size:14px;letter-spacing:.14em}
+.row small{display:block;margin-top:3px;font-size:12px;color:#a9c4c7}
+.row.mint{--c:var(--glow);background:rgba(125,249,200,.07)}.row.vio{--c:#c9a8ff;background:rgba(201,168,255,.08)}.row.vio2{--c:#c9a8ff}
+#pastBtn{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22square%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2216%22%2F%3E%3Cpath%20d%3D%22M3%2010h18M8%203v4M16%203v4%22%2F%3E%3C%2Fsvg%3E")}#grpBtn{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22square%22%3E%3Ccircle%20cx%3D%229%22%20cy%3D%228%22%20r%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M2.5%2020c0-3.6%202.9-6%206.5-6s6.5%202.4%206.5%206%22%2F%3E%3Cpath%20d%3D%22M16%204.6a3.5%203.5%200%20010%206.8M18%2014.3c2.1.7%203.5%202.8%203.5%205.7%22%2F%3E%3C%2Fsvg%3E")}#guestLink{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22square%22%3E%3Cpath%20d%3D%22M10%2014a4%204%200%20005.7%200l3.5-3.5a4%204%200%2000-5.7-5.7L12%206.3%22%2F%3E%3Cpath%20d%3D%22M14%2010a4%204%200%2000-5.7%200l-3.5%203.5a4%204%200%20005.7%205.7l1.5-1.5%22%2F%3E%3C%2Fsvg%3E")}
+.exts{display:flex;gap:8px;margin-top:8px}.exts>a{flex:1}
+.ext{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 6px;font-family:var(--display);font-size:10px;letter-spacing:.12em;color:#a9c4c7;border:1px solid #3a5a63;text-decoration:none;text-align:center}
+.ext::before{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#standA{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22square%22%3E%3Cpath%20d%3D%22M7%204h10v5a5%205%200%2001-10%200z%22%2F%3E%3Cpath%20d%3D%22M7%206H4v2a3%203%200%20003%203M17%206h3v2a3%203%200%2001-3%203M12%2014v4M8%2021h8%22%2F%3E%3C%2Fsvg%3E")}#realK{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22square%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M3%2012h18M12%203c3%203.2%203%2014.8%200%2018M12%203c-3%203.2-3%2014.8%200%2018%22%2F%3E%3C%2Fsvg%3E")}
+#saveMsg{padding:10px 12px;border:1px dashed #7a4d0c}#saveMsg:empty{display:none}
+
 .pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.pst div{background:#0b1c24;border:2px solid var(--line);padding:8px 4px;text-align:center}.pst b{display:block;font-family:var(--display);font-size:20px}.pst small{font-family:var(--display);font-size:9px;letter-spacing:.16em;color:var(--drift)}
 .calw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-family:var(--display);font-size:9px;color:var(--drift);text-align:center;margin:14px 0 4px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -292,11 +309,16 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
     <div id="log"></div>
     <h2 style="margin-top:40px">THE BEARING</h2>
     <table id="bear"></table>
+    <p class="fine" id="saveMsg" style="margin:18px 0 0;color:var(--amber)"></p>
+    <p class="sec" style="color:var(--amber)">YOUR DIVE</p>
     <div class="two"><button class="btn" id="copy" type="button">COPY</button><button class="btn" id="shareBtn" type="button">SHARE</button></div>
     <textarea id="shareOut" rows="4" readonly aria-label="Your result, ready to copy"></textarea>
     <div id="repBox" style="display:none"><button class="btn alt" id="repAgain" type="button">DIVE IT AGAIN</button><button class="btn alt" id="repNext" type="button" style="display:none">NEXT MISSED</button><button class="btn alt" id="repHome" type="button">← BACK TO TODAY</button></div>
-    <button class="btn alt" id="pastBtn" type="button">↺ PAST DIVES <span id="pastCt"></span></button>
-    <button class="btn alt" id="grpBtn" type="button">＋ START OR JOIN A GROUP</button>
+    <p class="sec" style="color:var(--glow)">KEEP DIVING</p>
+    <button class="row mint" id="pastBtn" type="button"><span><span class="lbl">PAST DIVES</span><small id="pastCt">Replay any old day</small></span></button>
+    <p class="fine" id="nextIn">One dive per day. The next one opens at midnight Pacific.</p>
+    <p class="sec" style="color:#c9a8ff">GROUPS</p>
+    <button class="row vio" id="grpBtn" type="button"><span><span class="lbl">START OR JOIN A GROUP</span><small>A private board with your friends</small></span></button>
     <div id="grpPanel" style="display:none;margin:4px 0 18px;line-height:2.4">
       <div id="gpNameRow">YOUR NAME <input id="gpName" maxlength="20" autocomplete="off" placeholder="your name" style="width:11em;padding:8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px"></div>
       <div>START A GROUP <input id="gpGName" maxlength="24" autocomplete="off" placeholder="group name" style="width:11em;padding:8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px"> <input id="gpCode" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="pick a code" style="width:9em;padding:8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px"> <button type="button" id="gpGo" style="padding:8px 12px;background:var(--glow);border:0;color:#061016;font:inherit">CREATE</button></div>
@@ -305,12 +327,10 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
       <div>HAVE A CODE? <input id="gpJCode" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="group code" style="width:9em;padding:8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px"> <button type="button" id="gpJoin" style="padding:8px 12px;background:var(--glow);border:0;color:#061016;font:inherit">JOIN</button> <span id="gpJNo" style="color:var(--amber)"></span></div>
       <div id="gpLvRow"><button type="button" id="gpLvAsk" style="background:none;border:0;padding:0;color:var(--glow);font:inherit;letter-spacing:inherit;text-decoration:underline">LEAVE A GROUP</button><div id="gpLvBox" style="display:none"></div></div>
     </div>
-    <p class="fine" id="nextIn">One dive per day. The next one opens at midnight Pacific.</p>
-    <button class="btn alt clubonly" id="guestLink" type="button">COPY A LINK FOR SOMEONE OUTSIDE THE CLUB</button>
-    <a class="btn alt clubonly" id="standA" href="https://jaystone9.github.io/krillion-club/" target="_blank" rel="noopener">KRILLION CLUB STANDINGS ↗</a>
-    <a class="btn alt" href="https://krillion.io" target="_blank" rel="noopener">PLAY THE REAL KRILLION ↗</a>
+    <button class="row vio2 clubonly" id="guestLink" type="button"><span><span class="lbl">INVITE A GUEST</span><small>Copies a link anyone can play</small></span></button>
+    <p class="sec" style="color:var(--drift)">ELSEWHERE</p>
+    <div class="exts"><a class="ext clubonly" id="standA" href="https://jaystone9.github.io/krillion-club/" target="_blank" rel="noopener">STANDINGS ↗</a><a class="ext" id="realK" href="https://krillion.io" target="_blank" rel="noopener">REAL KRILLION ↗</a></div>
     <h2 class="clubonly" id="boardH">TODAY'S CLUB BOARD</h2>
-    <p class="fine" id="saveMsg" style="margin:0 0 8px;color:var(--amber)"></p>
     <div id="board" class="clubonly"><p class="fine">Loading the board…</p></div>
     <h2>THE CATCH · TAP A ROUND FOR EVERY ANSWER</h2>
     <div id="catch"></div>
@@ -381,7 +401,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796096043";
+const BUILD="1796096936";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -408,7 +428,7 @@ const G=GN[GRP||"club"],RO=GRP?(ROST[GRP]||[]):[],CG=(GRP&&GN[GRP]&&GN[GRP].cg)|
 /* in a guest-made group there is no name list: each player types their name once */
 if(CG){const i=document.createElement("input");i.id="who";i.maxLength=20;i.autocomplete="off";i.placeholder="type your name";i.style.cssText="display:block;width:100%;margin-top:6px;padding:10px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px";$("who").replaceWith(i)}
 else $("who").innerHTML='<option value="">pick your name</option>'+RO.map(n=>"<option>"+n+"</option>").join("");
-$("boardH").textContent=G.board;$("standA").href=G.stand;$("standA").textContent=G.standT;$("standL").href=G.stand;$("standL").textContent=G.standS;$("guestLink").textContent=G.out;if(!G.stand){$("standA").style.display="none";$("standL").style.display="none"}
+$("boardH").textContent=G.board;$("standA").href=G.stand;$("standL").href=G.stand;$("standL").textContent=G.standS;if(!G.stand){$("standA").style.display="none";$("standL").style.display="none"}
 const cv=$("sea"),cx=cv.getContext("2d");
 let W=0,H=0,DPR=1;
 /* PIX draws the sea at one third size and scales it up with hard edges (set it to false to go back to smooth, full-resolution drawing) */
@@ -712,7 +732,7 @@ function buildEnd(){
   $("catch").innerHTML=S.res.map((r,i)=>{const d=DAY[r.round];let h="";for(const p of ORDER.slice().reverse()){const T=TIERS[p];if(!(d.t[p]||"").split(";").filter(Boolean).length)continue;h+="<h3 style=\"color:"+T.c+"\">"+T.e+" "+T.n+" · +"+p+" · "+(function(){const all=d.t[p].split(";").filter(Boolean).map(e=>e.split("|")[0]);let show=all.slice(0,150);if(r.pts===p&&!show.includes(r.name))show.unshift(r.name);return all.length+"</h3><p>"+show.map(n=>n===r.name&&r.pts===p?"<mark>"+esc(n)+" · YOU</mark>":esc(n)).join(", ")+(all.length>show.length?" <b>and "+(all.length-show.length).toLocaleString("en-US")+" more</b>":"")+"</p>"})();for(const n in d.notes){if(d.t[p].split(";").some(e=>e.split("|")[0]===n))h+="<i>"+esc(n)+": "+esc(d.notes[n])+"</i>"}}
     return"<details><summary><span>"+TIERS[r.pts].e+"</span><span><small>"+esc(r.q)+"</small><span>"+esc(r.name)+"</span></span><b>"+r.pts+"</b></summary><div class=\"al\">"+h+"</div></details>"}).join("");
   $("shareOut").style.display="none";$("copy").textContent="COPY";$("shareBtn").textContent="SHARE";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500;b5.style.display=window.KS500&&(hi||S.score<100)&&(GUEST||w)?"block":"none";b5.textContent=hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST||CG?"Jay":w;hi?KS500.play(w,S.score,DLBL,f,S.gold):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";crossPost($("who").value).then(loadBoard)}else postScore();showCurve();endExtras();$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
-function copyText(txt,btn,done,box){const fall=()=>{if(box){box.value=txt;box.style.display="block";box.focus();box.select()}btn.textContent="SELECT AND COPY BELOW"};try{navigator.clipboard.writeText(txt).then(()=>{btn.textContent=done},fall)}catch(e){fall()}}
+function copyText(txt,btn,done,box){const fall=()=>{if(box){box.value=txt;box.style.display="block";box.focus();box.select()}(btn.querySelector(".lbl")||btn).textContent="SELECT AND COPY BELOW"};try{navigator.clipboard.writeText(txt).then(()=>{(btn.querySelector(".lbl")||btn).textContent=done},fall)}catch(e){fall()}}
 $("guestLink").onclick=()=>copyText("Try today's krillst0ne dive: https://jaystone9.github.io/krillion-club/krillst0ne/guest/",$("guestLink"),"LINK COPIED ✓",$("shareOut"));
 if(GUEST)$("tag").textContent="THE DAILY DIVE · GUEST";else $("tag").textContent=G.tag;
 {const w=document.createElement("div");w.style.cssText="margin:10px auto 0;font-size:11px;letter-spacing:.08em";
@@ -825,7 +845,7 @@ function subLine(){return REP?"REPLAY · "+dayLbl(REP).toUpperCase()+" · NOT PO
 if(REP){$("tag").textContent="REPLAY · DIVE #"+REP;$("pastOpen").style.display="none"}
 /* the results screen: missed-day count on the Past Dives button; in a replay, keep the best and offer the next missed day */
 async function endExtras(){try{if(REP){const b=ls(bestKey(REP));if(!b||S.score>b.score)localStorage.setItem(bestKey(REP),JSON.stringify({score:S.score,res:S.res.map(r=>({name:r.name,pts:r.pts}))}));$("repBox").style.display="";$("repAgain").textContent="DIVE #"+REP+" AGAIN"}
-  const d=await pastData();$("pastCt").textContent=d.missed.length?"· "+d.missed.length+" MISSED":"";
+  const d=await pastData();$("pastCt").textContent=d.missed.length?d.missed.length+" missed · replay any old day":"Replay any old day";
   if(REP){const nx=d.missed.find(n=>n!==REP&&!d.best[n]);if(nx){$("repNext").style.display="";$("repNext").textContent="NEXT MISSED · #"+nx;$("repNext").onclick=()=>goReplay(nx)}}}catch(e){}}
 $("fbCopy").onclick=async()=>{const v=$("fb").value.trim().slice(0,1500);if(!v){$("fb").focus();return}const b=$("fbCopy");b.disabled=true;b.textContent="SENDING…";
   try{const r=await fetch(SBASE+"krillst0ne_notes",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({dive:DIVE_N,player:GUEST?"guest":($("who").value||"unknown"),note:v})});if(!r.ok)throw 0;$("fb").value="";b.textContent="SENT ✓ THANKS"}
