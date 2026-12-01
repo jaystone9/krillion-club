@@ -303,6 +303,7 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
       <p class="fine" style="margin:0">Anyone with the code can join and type their name. Only people with the code see the board. Today's dive counts in your new group.</p>
       <span id="gpNo" style="color:var(--amber)"></span>
       <div>HAVE A CODE? <input id="gpJCode" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="group code" style="width:9em;padding:8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px"> <button type="button" id="gpJoin" style="padding:8px 12px;background:var(--glow);border:0;color:#061016;font:inherit">JOIN</button> <span id="gpJNo" style="color:var(--amber)"></span></div>
+      <div id="gpLvRow"><button type="button" id="gpLvAsk" style="background:none;border:0;padding:0;color:var(--glow);font:inherit;letter-spacing:inherit;text-decoration:underline">LEAVE A GROUP</button><div id="gpLvBox" style="display:none"></div></div>
     </div>
     <p class="fine" id="nextIn">One dive per day. The next one opens at midnight Pacific.</p>
     <button class="btn alt clubonly" id="guestLink" type="button">COPY A LINK FOR SOMEONE OUTSIDE THE CLUB</button>
@@ -380,7 +381,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796095985";
+const BUILD="1796096043";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -398,7 +399,7 @@ let HASC=false,HASF=false,HASH=false,GRP=null;try{const q=new URLSearchParams(lo
   localStorage.removeItem("krillst0ne-guest");HASC=localStorage.getItem("krillst0ne-club")==="1"||!!localStorage.getItem("krillst0ne-dive-1");if(HASC)localStorage.setItem("krillst0ne-club","1");HASF=localStorage.getItem("krillst0ne-fam")==="1";
   HASH=localStorage.getItem("krillst0ne-hrs")==="1";
   const g=localStorage.getItem("krillst0ne-group"),hv={club:HASC,fam:HASF,hrs:HASH};for(const c of CGS)hv["cg:"+c.id]=true;GRP=hv[g]?g:(GORD.find(x=>hv[x])||null)}catch(e){}
-const HASG=Object.assign({club:HASC,fam:HASF,hrs:HASH},Object.fromEntries(CGS.map(c=>["cg:"+c.id,true]))),MINE=GORD.filter(x=>HASG[x]);
+const HASG=Object.assign({club:HASC,fam:HASF,hrs:HASH},Object.fromEntries(CGS.map(c=>["cg:"+c.id,true]))),MINE=GORD.filter(x=>HASG[x]),LEAVABLE=MINE.filter(x=>x!=="club"&&x!=="fam");
 const CLUBDEV=!!GRP;
 const URLGUEST=/^#guest/i.test(location.hash)||/[?&]guest\b/i.test(location.search)||/\/guest\/?(index\.html)?$/i.test(location.pathname);
 const GUEST=!CLUBDEV||URLGUEST;if(GUEST)document.body.classList.add("guest");addEventListener("hashchange",()=>location.reload());
@@ -719,10 +720,12 @@ if(GUEST)$("tag").textContent="THE DAILY DIVE · GUEST";else $("tag").textConten
   const lbl=!CLUBDEV?"IN A GROUP? ENTER YOUR CODE":"IN ANOTHER GROUP TOO? ENTER ITS CODE";
   w.innerHTML=(MINE.length>1&&!URLGUEST?'<div style="margin-bottom:8px;line-height:2.2">VIEWING '+MINE.map(x=>'<button type="button" class="grpSw" data-g="'+x+'" style="'+sw(GRP===x)+'">'+GSHORT[x]+'</button>').join(' ')+'</div>':"")
    +('<button type="button" id="clubAsk" style="'+btn+'">'+lbl+'</button><span id="clubForm" style="display:none"><input id="clubCode" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="your code" style="width:9.5em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <button type="button" id="clubGo" style="padding:6px 10px;background:var(--glow);border:0;color:#061016;font:inherit">GO</button> <span id="clubNo" style="color:var(--amber)"></span></span>'+' · <button type="button" id="cgNew" style="'+btn+'">START A GROUP</button><div id="cgForm" style="display:none;margin-top:8px;line-height:2.2"><input id="cgName" maxlength="24" autocomplete="off" placeholder="group name" style="width:11em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <input id="cgCode" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="pick a code" style="width:9.5em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <button type="button" id="cgGo" style="padding:6px 10px;background:var(--glow);border:0;color:#061016;font:inherit">CREATE</button><div class="fine" style="margin-top:4px">Anyone with the code can join and type their name. Only people with the code see the board.</div><span id="cgNo" style="color:var(--amber)"></span></div>')
-   +(CG&&!URLGUEST?'<div style="margin-top:8px">'+esc(CG.name.toUpperCase())+' CODE: <b style="color:var(--amber)">'+esc(CG.code||"")+'</b> · <button type="button" id="cgInv" style="'+btn+'">COPY INVITE LINK</button></div>':"");
+   +(CG&&!URLGUEST?'<div style="margin-top:8px">'+esc(CG.name.toUpperCase())+' CODE: <b style="color:var(--amber)">'+esc(CG.code||"")+'</b> · <button type="button" id="cgInv" style="'+btn+'">COPY INVITE LINK</button></div>':"")
+   +(LEAVABLE.length&&!URLGUEST?'<div style="margin-top:8px"><button type="button" id="lvAsk" style="'+btn+'">LEAVE A GROUP</button><div id="lvBox" style="display:none"></div></div>':"");
   $("tag").insertAdjacentElement("afterend",w);
   const pick=g=>{try{localStorage.setItem("krillst0ne-group",g)}catch(e){}location.reload()};
   for(const b of w.querySelectorAll(".grpSw"))b.onclick=()=>pick(b.dataset.g);
+  if($("lvAsk"))$("lvAsk").onclick=()=>{$("lvAsk").style.display="none";$("lvBox").style.display="";leaveUI($("lvBox"))};
   if($("clubAsk")){$("clubAsk").onclick=()=>{$("clubAsk").style.display="none";$("clubForm").style.display="";$("clubCode").focus()};
   const tryCode=async()=>{$("clubNo").textContent="";const r=await useCode($("clubCode").value);if(!r)$("clubNo").textContent="Not the code."};
   $("clubGo").onclick=tryCode;$("clubCode").onkeydown=e=>{if(e.key==="Enter")tryCode()}}
@@ -748,9 +751,21 @@ async function useCode(v){const hv=clubHash(v);let g=null;if(hv===CLUBH)g="club"
   if(String(v).trim().length<4)return false;
   try{const r=await fetch(SBASE+"rpc/krillst0ne_gjoin",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_hash:await cgHash(v)})});const j=await r.json();if(Array.isArray(j)&&j[0]){addCG({id:j[0].id,name:j[0].name,code:String(v).trim()});return true}}catch(e){}
   return false}
+/* LEAVE A GROUP (Nov 30, Jay): takes the group off this device, so dead groups stop cluttering the switch. Deliberately two steps: pick the group, then type its name to confirm. Club and Krill Fam can't be left here. Scores stay in the store; the code brings the group back. */
+function leaveUI(box){const nz=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  if(!LEAVABLE.length){box.innerHTML='<p class="fine">No groups to leave on this phone.</p>';return}
+  box.innerHTML='<p class="fine" style="margin:6px 0">Pick a group to take off this phone:</p>'+LEAVABLE.map(g=>'<div style="margin:4px 0">'+esc(GSHORT[g])+' · <button type="button" data-lv="'+g+'" style="background:none;border:1px solid var(--amber);color:var(--amber);padding:4px 8px;font:inherit;cursor:pointer">LEAVE…</button></div>').join("")+'<div id="'+box.id+'C"></div>';
+  for(const b of box.querySelectorAll("[data-lv]"))b.onclick=()=>{const g=b.dataset.lv,N=GSHORT[g],c=document.getElementById(box.id+"C");
+    c.innerHTML='<p class="fine" style="margin:8px 0 4px;color:var(--foam)">Leaving <b>'+esc(N)+'</b> takes it off this phone. Your past scores stay on its board, and you can rejoin with the code. To confirm, type the group name:</p><input autocomplete="off" placeholder="'+esc(N.toLowerCase())+'" style="width:12em;padding:8px;background:#0b1c26;border:1px solid var(--amber);color:var(--foam);font:inherit;font-size:16px"> <button type="button" disabled style="padding:8px 12px;background:var(--amber);border:0;color:#061016;font:inherit;opacity:.4">LEAVE '+esc(N)+'</button> <button type="button" style="background:none;border:0;color:var(--glow);font:inherit;text-decoration:underline">CANCEL</button>';
+    const [i,go,no]=[c.querySelector("input"),c.querySelectorAll("button")[0],c.querySelectorAll("button")[1]];
+    i.oninput=()=>{const ok=nz(i.value)===nz(N);go.disabled=!ok;go.style.opacity=ok?1:.4};i.focus();
+    no.onclick=()=>{c.innerHTML=""};go.onclick=()=>{if(nz(i.value)===nz(N))leaveGroup(g)}}}
+function leaveGroup(g){try{if(g==="hrs")localStorage.removeItem("krillst0ne-hrs");else if(g.startsWith("cg:")){const id=g.slice(3);let l=[];try{l=JSON.parse(localStorage.getItem("krillst0ne-cgs")||"[]")}catch(e){}localStorage.setItem("krillst0ne-cgs",JSON.stringify(l.filter(x=>x&&x.id!==id)))}
+  if(localStorage.getItem("krillst0ne-group")===g)localStorage.removeItem("krillst0ne-group")}catch(e){}location.href=location.pathname.replace(/guest\/?(index\.html)?$/i,"")+location.search}
 /* START OR JOIN A GROUP on the results screen (Nov 30, Jay: players finish on that screen and had no way back to the title) */
 {const nmOK=()=>{if(!GUEST)return true;const n=$("gpName").value.replace(/\s+/g," ").trim().slice(0,20);if(!n){$("gpNo").textContent="Type your name first.";$("gpName").focus();return false}try{localStorage.setItem("krillst0ne-name",n)}catch(e){}return true};
   if(!GUEST)$("gpNameRow").style.display="none";
+  if(!LEAVABLE.length||URLGUEST)$("gpLvRow").style.display="none";$("gpLvAsk").onclick=()=>{$("gpLvAsk").style.display="none";$("gpLvBox").style.display="";leaveUI($("gpLvBox"))};
   $("grpBtn").onclick=()=>{const o=$("grpPanel").style.display==="none";$("grpPanel").style.display=o?"":"none";if(o)(GUEST?$("gpName"):$("gpGName")).focus()};
   const go=()=>{if(nmOK())makeGroup($("gpGName").value,$("gpCode").value,$("gpNo"),$("gpGo"))};$("gpGo").onclick=go;$("gpCode").onkeydown=e=>{if(e.key==="Enter")go()};
   const jn=async()=>{$("gpJNo").textContent="";if(!nmOK())return;if(!await useCode($("gpJCode").value))$("gpJNo").textContent="Not the code."};$("gpJoin").onclick=jn;$("gpJCode").onkeydown=e=>{if(e.key==="Enter")jn()}}
