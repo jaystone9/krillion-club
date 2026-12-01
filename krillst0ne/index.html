@@ -372,7 +372,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796094655";
+const BUILD="1796094705";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -851,7 +851,7 @@ requestAnimationFrame(frame);
    high-fives the sun. Faces come from the two tracker sites. Sound goes through the game's mute (MG). Everything lives
    in this one function so none of its names touch the game's. */
 (function(){"use strict";
-const FACES={"Jay":"/krillion-club/faces/jay.jpg","Jack":"/krillion-club/faces/jack.jpg","Lauren Jane":"/krillion-club/faces/lj.jpg","Marti":"/krillion-club/faces/marti2.jpg","Carolyn":"/krillion-club/faces/carolyn.jpg","Andrew":"/krillion-club/faces/andrew.jpg","Lacey":"/krillion-club/faces/lacey2.jpg","Emma":"/krillion-club/faces/emma.jpg","Keeley":"/krillion-club/faces/keeley.jpg","Nicole":"/krill-fam/faces/nicole.jpg","Ben":"/krill-fam/faces/ben.jpg","Max":"/krill-fam/faces/max2.jpg","Amir":"/krill-fam/faces/amir3.jpg","Ruby":"/krill-fam/faces/ruby.jpg","Larry":"/krill-fam/faces/larry.jpg"};
+const FACES={"Jay":"/krillion-club/faces/jay.jpg","Jack":"/krillion-club/faces/jack.jpg","Mack":"/krillion-club/faces/mack.jpg","Lauren Jane":"/krillion-club/faces/lj.jpg","Marti":"/krillion-club/faces/marti2.jpg","Carolyn":"/krillion-club/faces/carolyn.jpg","Andrew":"/krillion-club/faces/andrew.jpg","Lacey":"/krillion-club/faces/lacey2.jpg","Emma":"/krillion-club/faces/emma.jpg","Keeley":"/krillion-club/faces/keeley.jpg","Nicole":"/krill-fam/faces/nicole.jpg","Ben":"/krill-fam/faces/ben.jpg","Max":"/krill-fam/faces/max2.jpg","Amir":"/krill-fam/faces/amir3.jpg","Ruby":"/krill-fam/faces/ruby.jpg","Larry":"/krill-fam/faces/larry.jpg"};
 const ov=document.getElementById("k5"),cv=document.getElementById("k5c"),cx=cv.getContext("2d"),skip=document.getElementById("k5skip"),cont=document.getElementById("k5go");
 let W=0,H=0,P=4;
 function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);P=Math.max(2,Math.floor(Math.min(W/88,H/160)))}
