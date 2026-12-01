@@ -182,6 +182,13 @@ body.guest .clubonly,body.guest .who,body.guest #whoSet{display:none!important}
 .ext::before{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 #standA{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22square%22%3E%3Cpath%20d%3D%22M7%204h10v5a5%205%200%2001-10%200z%22%2F%3E%3Cpath%20d%3D%22M7%206H4v2a3%203%200%20003%203M17%206h3v2a3%203%200%2001-3%203M12%2014v4M8%2021h8%22%2F%3E%3C%2Fsvg%3E")}#realK{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22square%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M3%2012h18M12%203c3%203.2%203%2014.8%200%2018M12%203c-3%203.2-3%2014.8%200%2018%22%2F%3E%3C%2Fsvg%3E")}
 #saveMsg{padding:10px 12px;border:1px dashed #7a4d0c}#saveMsg:empty{display:none}
+/* results layout (Nov 30, Jay): score + band name + the seven tier emoji, then one board with group tabs, The Catch, the buttons, and the note folded. The dive-log chart and the bearing table are gone. */
+#eRow{margin-top:8px;font-size:22px;letter-spacing:.12em}
+.btabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:4px}
+.btab{flex:1;min-height:52px;padding:6px 4px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--drift);font-family:var(--display);font-size:11px;letter-spacing:.12em;cursor:pointer;line-height:1.3}
+.btab.on{color:var(--foam);border-bottom-color:var(--amber)}
+.btab small{display:block;font-family:var(--body);font-size:11px;letter-spacing:0;margin-top:2px}
+.fold{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;margin-top:22px;padding:0 12px;background:transparent;border:1px solid var(--line);color:var(--foam);font-family:var(--display);font-size:11px;letter-spacing:.16em;cursor:pointer;text-align:left}
 
 .pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.pst div{background:#0b1c24;border:2px solid var(--line);padding:8px 4px;text-align:center}.pst b{display:block;font-family:var(--display);font-size:20px}.pst small{font-family:var(--display);font-size:9px;letter-spacing:.16em;color:var(--drift)}
 .calw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-family:var(--display);font-size:9px;color:var(--drift);text-align:center;margin:14px 0 4px}
@@ -301,15 +308,16 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
     <div class="top"><strong>krillst<em>0</em>ne</strong><span id="eNum">DIVE COMPLETE</span></div>
     <div id="eScore"></div>
     <div id="eBear"></div>
+    <div id="eRow" aria-label="Your seven rounds"></div>
     <button class="btn" id="k5again" type="button" style="display:none">🧜 WATCH YOUR 500 CLUB MOMENT</button>
     <div id="curve" aria-hidden="true"></div>
     <p class="fine" id="curveMsg" style="color:var(--glow);margin-top:2px"></p>
     <p class="fine" id="curveAvg" style="color:var(--foam);margin-top:2px"></p>
-    <h2>DIVE LOG · DEEPER = RARER</h2>
-    <div id="log"></div>
-    <h2 style="margin-top:40px">THE BEARING</h2>
-    <table id="bear"></table>
     <p class="fine" id="saveMsg" style="margin:18px 0 0;color:var(--amber)"></p>
+    <h2 class="clubonly" id="boardH">TODAY'S CLUB BOARD</h2>
+    <div id="board" class="clubonly"><p class="fine">Loading the board…</p></div>
+    <h2>THE CATCH · TAP A ROUND FOR EVERY ANSWER</h2>
+    <div id="catch"></div>
     <p class="sec" style="color:var(--amber)">YOUR DIVE</p>
     <div class="two"><button class="btn" id="copy" type="button">COPY</button><button class="btn" id="shareBtn" type="button">SHARE</button></div>
     <textarea id="shareOut" rows="4" readonly aria-label="Your result, ready to copy"></textarea>
@@ -330,14 +338,12 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
     <button class="row vio2 clubonly" id="guestLink" type="button"><span><span class="lbl">INVITE A GUEST</span><small>Copies a link anyone can play</small></span></button>
     <p class="sec" style="color:var(--drift)">ELSEWHERE</p>
     <div class="exts"><a class="ext clubonly" id="standA" href="https://jaystone9.github.io/krillion-club/" target="_blank" rel="noopener">STANDINGS ↗</a><a class="ext" id="realK" href="https://krillion.io" target="_blank" rel="noopener">REAL KRILLION ↗</a></div>
-    <h2 class="clubonly" id="boardH">TODAY'S CLUB BOARD</h2>
-    <div id="board" class="clubonly"><p class="fine">Loading the board…</p></div>
-    <h2>THE CATCH · TAP A ROUND FOR EVERY ANSWER</h2>
-    <div id="catch"></div>
-    <h2>SEND A NOTE TO THE QUESTION DESK</h2>
+    <button class="fold" id="fbFold" type="button" aria-expanded="false"><span>SEND A NOTE TO THE QUESTION DESK</span><span id="fbArr">▸</span></button>
+    <div id="fbBox" style="display:none">
     <textarea id="fb" placeholder="An answer that should have counted? A topic you want more of?"></textarea>
     <button class="btn alt" id="fbCopy" type="button">SEND NOTE</button>
     <p class="fine">Notes go straight to the question desk. Tell us about a fair answer that was missing, a tier that felt wrong, or topics you want more of.</p>
+    </div>
   </div>
 </div>
 
@@ -401,7 +407,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796097399";
+const BUILD="1796097878";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -727,8 +733,7 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 function buildEnd(){
   $("eScore").innerHTML="<i id=\"eN\">"+(RM?fmt(S.score):"0")+"</i><span>-"+fmt(S.score*10)+"m</span>";setTimeout(()=>tween($("eN"),0,S.score,Math.min(1500,500+S.score*2.2),fmt,true),350);
   const b=BEAR.find(x=>S.score>=x[0]&&S.score<=x[1])||BEAR[0];$("eBear").textContent=b[2];
-  $("log").innerHTML=S.res.map((r,i)=>"<div><u style=\"height:"+Math.max(2,r.pts*1.15)+"px;animation-delay:"+(.9+i*.1).toFixed(2)+"s\"></u><s style=\"animation-delay:"+(1.3+i*.1).toFixed(2)+"s\">"+TIERS[r.pts].e+"</s><b>"+(i+1)+"</b></div>").join("");
-  $("bear").innerHTML=BEAR.map(x=>"<tr"+(x===b?" class=\"on\"":"")+"><td>"+x[0]+(x[1]===700?"+":"–"+x[1])+"</td><td>"+x[2]+"</td></tr>").join("");
+  $("eRow").textContent=S.res.map(r=>(TIERS[r.pts]||TIERS[0]).e).join("");
   $("catch").innerHTML=S.res.map((r,i)=>{const d=DAY[r.round];let h="";for(const p of ORDER.slice().reverse()){const T=TIERS[p];if(!(d.t[p]||"").split(";").filter(Boolean).length)continue;h+="<h3 style=\"color:"+T.c+"\">"+T.e+" "+T.n+" · +"+p+" · "+(function(){const all=d.t[p].split(";").filter(Boolean).map(e=>e.split("|")[0]);let show=all.slice(0,150);if(r.pts===p&&!show.includes(r.name))show.unshift(r.name);return all.length+"</h3><p>"+show.map(n=>n===r.name&&r.pts===p?"<mark>"+esc(n)+" · YOU</mark>":esc(n)).join(", ")+(all.length>show.length?" <b>and "+(all.length-show.length).toLocaleString("en-US")+" more</b>":"")+"</p>"})();for(const n in d.notes){if(d.t[p].split(";").some(e=>e.split("|")[0]===n))h+="<i>"+esc(n)+": "+esc(d.notes[n])+"</i>"}}
     return"<details><summary><span>"+TIERS[r.pts].e+"</span><span><small>"+esc(r.q)+"</small><span>"+esc(r.name)+"</span></span><b>"+r.pts+"</b></summary><div class=\"al\">"+h+"</div></details>"}).join("");
   $("shareOut").style.display="none";$("copy").textContent="COPY";$("shareBtn").textContent="SHARE";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500;b5.style.display=window.KS500&&(hi||S.score<150)&&(GUEST||w)?"block":"none";b5.textContent=hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST||CG?"Jay":w;hi?KS500.play(w,S.score,DLBL,f,S.gold):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";crossPost($("who").value).then(loadBoard)}else postScore();showCurve();endExtras();$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
@@ -789,6 +794,7 @@ function leaveGroup(g){try{if(g==="hrs")localStorage.removeItem("krillst0ne-hrs"
   $("grpBtn").onclick=()=>{const o=$("grpPanel").style.display==="none";$("grpPanel").style.display=o?"":"none";if(o)(GUEST?$("gpName"):$("gpGName")).focus()};
   const go=()=>{if(nmOK())makeGroup($("gpGName").value,$("gpCode").value,$("gpNo"),$("gpGo"))};$("gpGo").onclick=go;$("gpCode").onkeydown=e=>{if(e.key==="Enter")go()};
   const jn=async()=>{$("gpJNo").textContent="";if(!nmOK())return;if(!await useCode($("gpJCode").value))$("gpJNo").textContent="Not the code."};$("gpJoin").onclick=jn;$("gpJCode").onkeydown=e=>{if(e.key==="Enter")jn()}}
+$("fbFold").onclick=()=>{const o=$("fbBox").style.display==="none";$("fbBox").style.display=o?"":"none";$("fbArr").textContent=o?"▾":"▸";$("fbFold").setAttribute("aria-expanded",o);if(o)$("fb").focus()};
 $("copy").onclick=()=>copyText(shareText(),$("copy"),"COPIED ✓",$("shareOut"));
 /* PAST DIVES: a calendar of every dive since #1. Played days show your score (from this device, or the store for a named player) and can be dived again; missed days can be dived; today is locked. Replays and their best scores live only on this device. */
 const PFX="krillst0ne-"+(GUEST?"guest-":""),ls=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
@@ -886,11 +892,15 @@ async function loadBoard(){if(GUEST)return;try{const all=CG?await gboard(DIVE_N)
     const cur=GRP||"club",ext=w&&!CG?GORD.filter(g=>g!==cur&&ROST[g]&&ROST[g].includes(w)&&(g!=="hrs"||HASH)):[],gs=[cur].concat(ext),BOTH=gs.length>1;
     /* tap a name to see what that player answered, round by round (the board only shows after your own dive is done) */
     const det=r=>"<div class=\"ans\" hidden>"+r.tiers.map((t,k)=>{const T=TIERS[t]||TIERS[0],a=(r.answers&&r.answers[k])||"";return "<div><span>"+T.e+"</span><span><i>"+esc(DAY&&DAY[k]?DAY[k].q:"Round "+(k+1))+"</i>"+(a?esc(a):"<em>no answer</em>")+"</span><b>"+t+"</b></div>"}).join("")+"</div>";
-    const sect=g=>{const rows=ROST[g]?all.filter(r=>ROST[g].includes(r.player)):all;return (BOTH?"<h2 style=\"margin:16px 0 6px\">"+GN[g].board+"</h2>":"")+(rows.length?"<p class=\"fine\" style=\"margin:0 0 4px\">Tap a name to see their answers.</p>"+rows.map((r,i)=>"<div class=\"r"+(r.player===w?" me":"")+"\" style=\"animation-delay:"+(i*.07).toFixed(2)+"s\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\"><span>"+(i+1)+"</span><span>"+esc(r.player)+" <small>▸</small></span><span>"+r.tiers.map(t=>(TIERS[t]||TIERS[0]).e).join("")+"</span><b>"+r.score+"</b></div>"+det(r)).join(""):"")+"<p class=\"fine\">"+(ROST[g]?rows.length+" of "+ROST[g].length+(REP?" dived that day.":" have dived today."):rows.length+(rows.length===1?" diver":" divers")+(REP?" that day.":" so far today."))+"</p>"};
+    const sect=g=>{const rows=ROST[g]?all.filter(r=>ROST[g].includes(r.player)):all;return (rows.length?"<p class=\"fine\" style=\"margin:0 0 4px\">Tap a name to see their answers.</p>"+rows.map((r,i)=>"<div class=\"r"+(r.player===w?" me":"")+"\" style=\"animation-delay:"+(i*.07).toFixed(2)+"s\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\"><span>"+(i+1)+"</span><span>"+esc(r.player)+" <small>▸</small></span><span>"+r.tiers.map(t=>(TIERS[t]||TIERS[0]).e).join("")+"</span><b>"+r.score+"</b></div>"+det(r)).join(""):"")+"<p class=\"fine\">"+(ROST[g]?rows.length+" of "+ROST[g].length+(REP?" dived that day.":" have dived today."):rows.length+(rows.length===1?" diver":" divers")+(REP?" that day.":" so far today."))+"</p>"};
     if(REP){const others=all.filter(r=>(!ROST[gs[0]]||ROST[gs[0]].includes(r.player))&&r.player!==w),pl=others.filter(r=>r.score>S.score).length+1,ord=k=>k+(["th","st","nd","rd"][(k%100-20)%10]||["th","st","nd","rd"][k%100]||"th");$("saveMsg").textContent="Replay · not posted. Your "+S.score+" would have placed "+ord(pl)+" of "+(others.length+1)+" that day."}
-    $("boardH").style.display=BOTH?"none":"";
-    $("board").innerHTML=gs.map(sect).join("");
-    $("board").onclick=e=>{const row=e.target.closest(".r");if(!row)return;const d=row.nextElementSibling;if(!d||!d.classList.contains("ans"))return;const open=d.hidden;d.hidden=!open;row.setAttribute("aria-expanded",open?"true":"false");const c=row.querySelector("small");if(c)c.textContent=open?"▾":"▸"};
+    /* one board; a player in several groups gets a tab per group (active group first), each tab showing how many have dived */
+    $("boardH").textContent=BOTH?(REP?"DIVE #"+REP+" BOARD":"TODAY'S BOARD"):G.board;
+    const cnt=g=>{const n=ROST[g]?all.filter(r=>ROST[g].includes(r.player)).length:all.length;return ROST[g]?n+" of "+ROST[g].length:n+" dived"};
+    if(!gs.includes(window.__bt))window.__bt=gs[0];
+    const draw=()=>{$("board").innerHTML=(BOTH?'<div class="btabs" role="tablist">'+gs.map(g=>'<button type="button" role="tab" class="btab'+(g===window.__bt?' on':'')+'" data-g="'+g+'" aria-selected="'+(g===window.__bt)+'">'+esc(GSHORT[g])+'<small>'+cnt(g)+'</small></button>').join("")+'</div>':"")+sect(window.__bt)};
+    draw();
+    $("board").onclick=e=>{const tb=e.target.closest(".btab");if(tb){window.__bt=tb.dataset.g;draw();return}const row=e.target.closest(".r");if(!row)return;const d=row.nextElementSibling;if(!d||!d.classList.contains("ans"))return;const open=d.hidden;d.hidden=!open;row.setAttribute("aria-expanded",open?"true":"false");const c=row.querySelector("small");if(c)c.textContent=open?"▾":"▸"};
     $("board").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("r")){e.preventDefault();e.target.click()}}}
   catch(e){$("board").innerHTML="<p class=\"fine\">The board could not be loaded right now.</p>"}}
 /* where you landed among everyone who dived today, Club and guests alike */
