@@ -64,7 +64,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,11.5vw,56px);margin:0;letter-spacing:.02em;color:var(--foam);text-shadow:3px 3px 0 #0a2a33}
 h1 em{font-style:normal;color:var(--amber)}
 .tag{font-family:var(--display);font-size:11px;letter-spacing:.3em;color:var(--foam);margin:10px 0 0}
-.how{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--foam);max-width:30ch;font-weight:500;text-shadow:0 1px 0 rgba(20,10,40,.6)}
+.how{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--foam);max-width:30ch;font-weight:500;text-shadow:0 1px 0 rgba(20,10,40,.6);background:rgba(6,16,22,.8);padding:10px 14px;position:relative;z-index:1}
+/* home extras (Nov 30): who has dived in your group today (a count, no scores) and your streak */
+#homeCt{margin-top:10px;font-family:var(--display);font-size:10px;letter-spacing:.14em;line-height:1.9;color:var(--foam)}#homeCt b{color:var(--amber);font-weight:400}
+#eStreak{margin-top:6px;font-family:var(--display);font-size:11px;letter-spacing:.14em;color:var(--amber)}#eStreak:empty{display:none}
 #title .sp{flex:1}
 .big{width:100%;max-width:420px;padding:20px 12px;font-family:var(--display);font-size:20px;letter-spacing:.2em;background:rgba(6,16,22,.9);border:3px solid var(--glow);color:var(--foam);box-shadow:0 0 0 3px rgba(6,16,22,.9),0 0 22px rgba(125,249,200,.25)}
 .big:active{transform:translateY(2px)}
@@ -277,6 +280,7 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
     <div class="sub hide" id="whoSet" style="margin:0 0 12px;color:var(--foam)">DIVING AS <b id="whoName" style="color:var(--amber)"></b> · <button id="whoChange" type="button" style="background:none;border:0;padding:0;color:var(--glow);font:inherit;letter-spacing:inherit;text-decoration:underline">NOT YOU?</button></div>
     <button class="big" id="begin" type="button">▼ DROP IN ▼</button>
     <div class="sub" id="sub">ONE DIVE PER DAY</div>
+    <div id="homeCt" aria-live="polite"></div>
     <div class="links"><a class="clubonly" id="standL" href="https://jaystone9.github.io/krillion-club/" target="_blank" rel="noopener">CLUB STANDINGS ↗</a><a href="https://krillion.io" target="_blank" rel="noopener">THE REAL KRILLION ↗</a><button type="button" id="pastOpen" style="background:none;border:0;padding:0;font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--glow);text-decoration:underline">PAST DIVES</button><button type="button" id="repBack" class="reponly" style="background:none;border:0;padding:0;font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--glow);text-decoration:underline">← BACK TO TODAY</button></div>
   </div>
 
@@ -309,6 +313,7 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
     <div id="eScore"></div>
     <div id="eBear"></div>
     <div id="eRow" aria-label="Your seven rounds"></div>
+    <div id="eStreak"></div>
     <button class="btn" id="k5again" type="button" style="display:none">🧜 WATCH YOUR 500 CLUB MOMENT</button>
     <div id="curve" aria-hidden="true"></div>
     <p class="fine" id="curveMsg" style="color:var(--glow);margin-top:2px"></p>
@@ -407,7 +412,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796097878";
+const BUILD="1796098767";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -736,7 +741,7 @@ function buildEnd(){
   $("eRow").textContent=S.res.map(r=>(TIERS[r.pts]||TIERS[0]).e).join("");
   $("catch").innerHTML=S.res.map((r,i)=>{const d=DAY[r.round];let h="";for(const p of ORDER.slice().reverse()){const T=TIERS[p];if(!(d.t[p]||"").split(";").filter(Boolean).length)continue;h+="<h3 style=\"color:"+T.c+"\">"+T.e+" "+T.n+" · +"+p+" · "+(function(){const all=d.t[p].split(";").filter(Boolean).map(e=>e.split("|")[0]);let show=all.slice(0,150);if(r.pts===p&&!show.includes(r.name))show.unshift(r.name);return all.length+"</h3><p>"+show.map(n=>n===r.name&&r.pts===p?"<mark>"+esc(n)+" · YOU</mark>":esc(n)).join(", ")+(all.length>show.length?" <b>and "+(all.length-show.length).toLocaleString("en-US")+" more</b>":"")+"</p>"})();for(const n in d.notes){if(d.t[p].split(";").some(e=>e.split("|")[0]===n))h+="<i>"+esc(n)+": "+esc(d.notes[n])+"</i>"}}
     return"<details><summary><span>"+TIERS[r.pts].e+"</span><span><small>"+esc(r.q)+"</small><span>"+esc(r.name)+"</span></span><b>"+r.pts+"</b></summary><div class=\"al\">"+h+"</div></details>"}).join("");
-  $("shareOut").style.display="none";$("copy").textContent="COPY";$("shareBtn").textContent="SHARE";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500;b5.style.display=window.KS500&&(hi||S.score<150)&&(GUEST||w)?"block":"none";b5.textContent=hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST||CG?"Jay":w;hi?KS500.play(w,S.score,DLBL,f,S.gold):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";crossPost($("who").value).then(loadBoard)}else postScore();showCurve();endExtras();$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
+  $("shareOut").style.display="none";$("copy").textContent="COPY";$("shareBtn").textContent="SHARE";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500;b5.style.display=window.KS500&&(hi||S.score<150)&&(GUEST||w)?"block":"none";b5.textContent=hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST||CG?"Jay":w;hi?KS500.play(w,S.score,DLBL,f,S.gold):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";crossPost($("who").value).then(loadBoard)}else postScore();showCurve();endExtras();homeExtras();$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
 function copyText(txt,btn,done,box){const fall=()=>{if(box){box.value=txt;box.style.display="block";box.focus();box.select()}(btn.querySelector(".lbl")||btn).textContent="SELECT AND COPY BELOW"};try{navigator.clipboard.writeText(txt).then(()=>{(btn.querySelector(".lbl")||btn).textContent=done},fall)}catch(e){fall()}}
 $("guestLink").onclick=()=>copyText("Try today's krillst0ne dive: https://jaystone9.github.io/krillion-club/krillst0ne/guest/",$("guestLink"),"LINK COPIED ✓",$("shareOut"));
 if(GUEST)$("tag").textContent="THE DAILY DIVE · GUEST";else $("tag").textContent=G.tag;
@@ -747,7 +752,7 @@ if(GUEST)$("tag").textContent="THE DAILY DIVE · GUEST";else $("tag").textConten
    +('<button type="button" id="clubAsk" style="'+btn+'">'+lbl+'</button><span id="clubForm" style="display:none"><input id="clubCode" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="your code" style="width:9.5em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <button type="button" id="clubGo" style="padding:6px 10px;background:var(--glow);border:0;color:#061016;font:inherit">GO</button> <span id="clubNo" style="color:var(--amber)"></span></span>'+' · <button type="button" id="cgNew" style="'+btn+'">START A GROUP</button><div id="cgForm" style="display:none;margin-top:8px;line-height:2.2"><input id="cgName" maxlength="24" autocomplete="off" placeholder="group name" style="width:11em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <input id="cgCode" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="pick a code" style="width:9.5em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <button type="button" id="cgGo" style="padding:6px 10px;background:var(--glow);border:0;color:#061016;font:inherit">CREATE</button><div class="fine" style="margin-top:4px">Anyone with the code can join and type their name. Only people with the code see the board.</div><span id="cgNo" style="color:var(--amber)"></span></div>')
    +(CG&&!URLGUEST?'<div style="margin-top:8px">'+esc(CG.name.toUpperCase())+' CODE: <b style="color:var(--amber)">'+esc(CG.code||"")+'</b> · <button type="button" id="cgInv" style="'+btn+'">COPY INVITE LINK</button></div>':"")
    +(LEAVABLE.length&&!URLGUEST?'<div style="margin-top:8px"><button type="button" id="lvAsk" style="'+btn+'">LEAVE A GROUP</button><div id="lvBox" style="display:none"></div></div>':"");
-  $("tag").insertAdjacentElement("afterend",w);
+  document.querySelector("#title .links").insertAdjacentElement("afterend",w);w.style.margin="14px auto 0";w.style.fontSize="10px"
   const pick=g=>{try{localStorage.setItem("krillst0ne-group",g)}catch(e){}location.reload()};
   for(const b of w.querySelectorAll(".grpSw"))b.onclick=()=>pick(b.dataset.g);
   if($("lvAsk"))$("lvAsk").onclick=()=>{$("lvAsk").style.display="none";$("lvBox").style.display="";leaveUI($("lvBox"))};
@@ -794,6 +799,14 @@ function leaveGroup(g){try{if(g==="hrs")localStorage.removeItem("krillst0ne-hrs"
   $("grpBtn").onclick=()=>{const o=$("grpPanel").style.display==="none";$("grpPanel").style.display=o?"":"none";if(o)(GUEST?$("gpName"):$("gpGName")).focus()};
   const go=()=>{if(nmOK())makeGroup($("gpGName").value,$("gpCode").value,$("gpNo"),$("gpGo"))};$("gpGo").onclick=go;$("gpCode").onkeydown=e=>{if(e.key==="Enter")go()};
   const jn=async()=>{$("gpJNo").textContent="";if(!nmOK())return;if(!await useCode($("gpJCode").value))$("gpJNo").textContent="Not the code."};$("gpJoin").onclick=jn;$("gpJCode").onkeydown=e=>{if(e.key==="Enter")jn()}}
+/* streak = days in a row with a finished dive on this device (or this name's row in the Club/Fam store), counting back from today, or from yesterday if today isn't done yet. Replays don't count. */
+async function homeExtras(){try{const d=await pastData();const has=n=>!!d.off[n]||(n===TODAY_N&&d.today);
+  let n=d.today?TODAY_N:TODAY_N-1,k=0;while(n>=1&&has(n)){k++;n--}
+  const st=k>=2?"🔥 "+k+"-DAY STREAK"+(d.today?"":" · DIVE TODAY TO KEEP IT"):"";
+  let c="";if(!GUEST&&GRP&&!REP){if(CG){const rows=await gboard(TODAY_N);c="<b>"+rows.length+"</b> "+(rows.length===1?"DIVER":"DIVERS")+" IN "+esc(CG.name.toUpperCase())+" SO FAR TODAY"}
+    else{const rows=await (await sb("?dive=eq."+TODAY_N+"&select=player")).json();const R=ROST[GRP]||[];if(Array.isArray(rows))c="<b>"+rows.filter(r=>R.includes(r.player)).length+" OF "+R.length+"</b> IN "+esc(G.nm.toUpperCase())+" HAVE DIVED TODAY"}}
+  $("homeCt").innerHTML=[c,st?"<b>"+st+"</b>":""].filter(Boolean).join("<br>");$("eStreak").textContent=d.today&&k>=2?"🔥 "+k+"-DAY STREAK":""}catch(e){}}
+setTimeout(homeExtras,0);
 $("fbFold").onclick=()=>{const o=$("fbBox").style.display==="none";$("fbBox").style.display=o?"":"none";$("fbArr").textContent=o?"▾":"▸";$("fbFold").setAttribute("aria-expanded",o);if(o)$("fb").focus()};
 $("copy").onclick=()=>copyText(shareText(),$("copy"),"COPIED ✓",$("shareOut"));
 /* PAST DIVES: a calendar of every dive since #1. Played days show your score (from this device, or the store for a named player) and can be dived again; missed days can be dived; today is locked. Replays and their best scores live only on this device. */
