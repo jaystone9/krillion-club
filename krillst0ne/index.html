@@ -372,26 +372,29 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1795990800";
+const BUILD="1796094533";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
-const CLUBH=692343390,FAMH=2232555948;function clubHash(v){let x=5381;for(const c of String(v).trim().toLowerCase())x=((x<<5)+x+c.charCodeAt(0))>>>0;return x}
-/* two groups share this game: Krillion Club and Krill Fam. Each has its own code and its own name list; Jay and Marti are in both and can switch. A score is stored once per name, so their one dive counts on both boards. */
-const ROST={club:["Jay","Lauren Jane","Marti","Carolyn","Andrew","Lacey","Emma","Keeley"],fam:["Jay","Nicole","Ben","Max","Marti","Amir","Ruby","Larry"]};
-const GN={club:{tag:"KRILLION CLUB EDITION",board:"TODAY'S CLUB BOARD",nm:"the Club",stand:"https://jaystone9.github.io/krillion-club/",standT:"KRILLION CLUB STANDINGS ↗",standS:"CLUB STANDINGS ↗",out:"COPY A LINK FOR SOMEONE OUTSIDE THE CLUB"},fam:{tag:"KRILL FAM EDITION",board:"TODAY'S FAM BOARD",nm:"Krill Fam",stand:"https://jaystone9.github.io/krill-fam/",standT:"KRILL FAM STANDINGS ↗",standS:"FAM STANDINGS ↗",out:"COPY A LINK FOR SOMEONE OUTSIDE KRILL FAM"}};
-let HASC=false,HASF=false,GRP=null;try{const q=new URLSearchParams(location.search),cq=q.get("club"),fq=q.get("fam");
-  if(cq&&clubHash(cq)===CLUBH)localStorage.setItem("krillst0ne-club","1");if(fq&&clubHash(fq)===FAMH)localStorage.setItem("krillst0ne-fam","1");
-  if((cq||fq)&&history.replaceState){q.delete("club");q.delete("fam");const qs=q.toString();history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash)}
+const CLUBH=692343390,FAMH=2232555948,HRSH=43103223;function clubHash(v){let x=5381;for(const c of String(v).trim().toLowerCase())x=((x<<5)+x+c.charCodeAt(0))>>>0;return x}
+/* three groups share this game: Krillion Club, Krill Fam and Hot Rat Summer (code-only, board only, no standings page; Nov 30). Each has its own code and its own name list; Jay and Marti are in both and can switch. A score is stored once per name, so their one dive counts on both boards. */
+const ROST={club:["Jay","Lauren Jane","Marti","Carolyn","Andrew","Lacey","Emma","Keeley"],fam:["Jay","Nicole","Ben","Max","Marti","Amir","Ruby","Larry"],hrs:["Jay","Emma","Mack","Jack"]};
+const GN={club:{tag:"KRILLION CLUB EDITION",board:"TODAY'S CLUB BOARD",nm:"the Club",stand:"https://jaystone9.github.io/krillion-club/",standT:"KRILLION CLUB STANDINGS ↗",standS:"CLUB STANDINGS ↗",out:"COPY A LINK FOR SOMEONE OUTSIDE THE CLUB"},fam:{tag:"KRILL FAM EDITION",board:"TODAY'S FAM BOARD",nm:"Krill Fam",stand:"https://jaystone9.github.io/krill-fam/",standT:"KRILL FAM STANDINGS ↗",standS:"FAM STANDINGS ↗",out:"COPY A LINK FOR SOMEONE OUTSIDE KRILL FAM"},hrs:{tag:"HOT RAT SUMMER EDITION",board:"TODAY'S HOT RAT BOARD",nm:"Hot Rat Summer",stand:"",standT:"",standS:"",out:"COPY A LINK FOR SOMEONE OUTSIDE HOT RAT SUMMER"}};
+const GORD=["club","fam","hrs"],GSHORT={club:"CLUB",fam:"KRILL FAM",hrs:"HOT RAT SUMMER"};
+let HASC=false,HASF=false,HASH=false,GRP=null;try{const q=new URLSearchParams(location.search),cq=q.get("club"),fq=q.get("fam"),hq=q.get("hrs");
+  if(cq&&clubHash(cq)===CLUBH)localStorage.setItem("krillst0ne-club","1");if(fq&&clubHash(fq)===FAMH)localStorage.setItem("krillst0ne-fam","1");if(hq&&clubHash(hq)===HRSH)localStorage.setItem("krillst0ne-hrs","1");
+  if((cq||fq||hq)&&history.replaceState){q.delete("club");q.delete("fam");q.delete("hrs");const qs=q.toString();history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash)}
   localStorage.removeItem("krillst0ne-guest");HASC=localStorage.getItem("krillst0ne-club")==="1"||!!localStorage.getItem("krillst0ne-dive-1");if(HASC)localStorage.setItem("krillst0ne-club","1");HASF=localStorage.getItem("krillst0ne-fam")==="1";
-  const g=localStorage.getItem("krillst0ne-group");GRP=HASC&&HASF?(g==="fam"?"fam":"club"):HASC?"club":HASF?"fam":null}catch(e){}
+  HASH=localStorage.getItem("krillst0ne-hrs")==="1";
+  const g=localStorage.getItem("krillst0ne-group"),hv={club:HASC,fam:HASF,hrs:HASH};GRP=hv[g]?g:(GORD.find(x=>hv[x])||null)}catch(e){}
+const HASG={club:HASC,fam:HASF,hrs:HASH},MINE=GORD.filter(x=>HASG[x]);
 const CLUBDEV=!!GRP;
 const URLGUEST=/^#guest/i.test(location.hash)||/[?&]guest\b/i.test(location.search)||/\/guest\/?(index\.html)?$/i.test(location.pathname);
 const GUEST=!CLUBDEV||URLGUEST;if(GUEST)document.body.classList.add("guest");addEventListener("hashchange",()=>location.reload());
 if(REP)for(const g in GN)GN[g].board=GN[g].board.replace("TODAY'S","DIVE #"+REP);
 const G=GN[GRP||"club"],RO=GRP?ROST[GRP]:[];
 $("who").innerHTML='<option value="">pick your name</option>'+RO.map(n=>"<option>"+n+"</option>").join("");
-$("boardH").textContent=G.board;$("standA").href=G.stand;$("standA").textContent=G.standT;$("standL").href=G.stand;$("standL").textContent=G.standS;$("guestLink").textContent=G.out;
+$("boardH").textContent=G.board;$("standA").href=G.stand;$("standA").textContent=G.standT;$("standL").href=G.stand;$("standL").textContent=G.standS;$("guestLink").textContent=G.out;if(!G.stand){$("standA").style.display="none";$("standL").style.display="none"}
 const cv=$("sea"),cx=cv.getContext("2d");
 let W=0,H=0,DPR=1;
 /* PIX draws the sea at one third size and scales it up with hard edges (set it to false to go back to smooth, full-resolution drawing) */
@@ -700,16 +703,16 @@ $("guestLink").onclick=()=>copyText("Try today's krillst0ne dive: https://jaysto
 if(GUEST)$("tag").textContent="THE DAILY DIVE · GUEST";else $("tag").textContent=G.tag;
 {const w=document.createElement("div");w.style.cssText="margin:10px auto 0;font-size:11px;letter-spacing:.08em";
   const btn='background:none;border:0;padding:0;color:var(--glow);font:inherit;letter-spacing:inherit;text-decoration:underline',sw=(on)=>'padding:5px 10px;border:1px solid var(--glow);font:inherit;letter-spacing:inherit;cursor:pointer;'+(on?'background:var(--glow);color:#061016':'background:none;color:var(--glow)');
-  const lbl=!CLUBDEV?"IN THE CLUB OR KRILL FAM? ENTER YOUR CODE":"IN THE OTHER GROUP TOO? ENTER ITS CODE";
-  w.innerHTML=(HASC&&HASF&&!URLGUEST?'<div style="margin-bottom:8px">VIEWING <button type="button" id="grpClub" style="'+sw(GRP==="club")+'">CLUB</button> <button type="button" id="grpFam" style="'+sw(GRP==="fam")+'">KRILL FAM</button></div>':"")
-   +((HASC&&HASF)?"":'<button type="button" id="clubAsk" style="'+btn+'">'+lbl+'</button><span id="clubForm" style="display:none"><input id="clubCode" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="your code" style="width:9.5em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <button type="button" id="clubGo" style="padding:6px 10px;background:var(--glow);border:0;color:#061016;font:inherit">GO</button> <span id="clubNo" style="color:var(--amber)"></span></span>');
+  const lbl=!CLUBDEV?"IN A GROUP? ENTER YOUR CODE":"IN ANOTHER GROUP TOO? ENTER ITS CODE";
+  w.innerHTML=(MINE.length>1&&!URLGUEST?'<div style="margin-bottom:8px;line-height:2.2">VIEWING '+MINE.map(x=>'<button type="button" class="grpSw" data-g="'+x+'" style="'+sw(GRP===x)+'">'+GSHORT[x]+'</button>').join(' ')+'</div>':"")
+   +((MINE.length===GORD.length)?"":'<button type="button" id="clubAsk" style="'+btn+'">'+lbl+'</button><span id="clubForm" style="display:none"><input id="clubCode" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="your code" style="width:9.5em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <button type="button" id="clubGo" style="padding:6px 10px;background:var(--glow);border:0;color:#061016;font:inherit">GO</button> <span id="clubNo" style="color:var(--amber)"></span></span>');
   $("tag").insertAdjacentElement("afterend",w);
   const pick=g=>{try{localStorage.setItem("krillst0ne-group",g)}catch(e){}location.reload()};
-  if($("grpClub")){$("grpClub").onclick=()=>pick("club");$("grpFam").onclick=()=>pick("fam")}
+  for(const b of w.querySelectorAll(".grpSw"))b.onclick=()=>pick(b.dataset.g);
   if($("clubAsk")){$("clubAsk").onclick=()=>{$("clubAsk").style.display="none";$("clubForm").style.display="";$("clubCode").focus()};
-  const tryCode=()=>{const hv=clubHash($("clubCode").value);let g=null;if(hv===CLUBH)g="club";else if(hv===FAMH)g="fam";
+  const tryCode=()=>{const hv=clubHash($("clubCode").value);let g=null;if(hv===CLUBH)g="club";else if(hv===FAMH)g="fam";else if(hv===HRSH)g="hrs";
     if(!g){$("clubNo").textContent="Not the code.";return}
-    try{localStorage.setItem(g==="club"?"krillst0ne-club":"krillst0ne-fam","1");localStorage.setItem("krillst0ne-group",g)}catch(e){}location.href=location.pathname.replace(/guest\/?(index\.html)?$/i,"")};
+    try{localStorage.setItem("krillst0ne-"+g,"1");localStorage.setItem("krillst0ne-group",g)}catch(e){}location.href=location.pathname.replace(/guest\/?(index\.html)?$/i,"")};
   $("clubGo").onclick=tryCode;$("clubCode").onkeydown=e=>{if(e.key==="Enter")tryCode()}}}
 $("copy").onclick=()=>copyText(shareText(),$("copy"),"COPIED ✓",$("shareOut"));
 /* PAST DIVES: a calendar of every dive since #1. Played days show your score (from this device, or the store for a named player) and can be dived again; missed days can be dived; today is locked. Replays and their best scores live only on this device. */
@@ -790,8 +793,8 @@ async function postScore(){if(REP){$("saveMsg").textContent="Replay · just for 
   catch(e){$("saveMsg").textContent="Could not save your score. Copy your result and send it to Jay."}
   loadBoard()}
 async function loadBoard(){if(GUEST)return;try{const all=await (await sb("?dive=eq."+DIVE_N+"&select=player,score,tiers,answers&order=score.desc")).json();if(!Array.isArray(all))throw 0;const w=$("who").value;
-    /* Jay and Marti play in both groups: once they have finished, their results screen shows the Club board and the Fam board together. Everyone else sees only their own group. */
-    const BOTH=!!w&&(w==="Jay"||w==="Marti"),gs=BOTH?(GRP==="fam"?["fam","club"]:["club","fam"]):[GRP||"club"];
+    /* a player in more than one group (Jay, Marti, Emma) sees every board they belong to once they have finished, active group first. Club and Fam go by the picked name; Hot Rat Summer is private, so its board also needs its code on this device. */
+    const cur=GRP||"club",ext=w?GORD.filter(g=>g!==cur&&ROST[g].includes(w)&&(g!=="hrs"||HASH)):[],gs=[cur].concat(ext),BOTH=gs.length>1;
     /* tap a name to see what that player answered, round by round (the board only shows after your own dive is done) */
     const det=r=>"<div class=\"ans\" hidden>"+r.tiers.map((t,k)=>{const T=TIERS[t]||TIERS[0],a=(r.answers&&r.answers[k])||"";return "<div><span>"+T.e+"</span><span><i>"+esc(DAY&&DAY[k]?DAY[k].q:"Round "+(k+1))+"</i>"+(a?esc(a):"<em>no answer</em>")+"</span><b>"+t+"</b></div>"}).join("")+"</div>";
     const sect=g=>{const rows=all.filter(r=>ROST[g].includes(r.player));return (BOTH?"<h2 style=\"margin:16px 0 6px\">"+GN[g].board+"</h2>":"")+(rows.length?"<p class=\"fine\" style=\"margin:0 0 4px\">Tap a name to see their answers.</p>"+rows.map((r,i)=>"<div class=\"r"+(r.player===w?" me":"")+"\" style=\"animation-delay:"+(i*.07).toFixed(2)+"s\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\"><span>"+(i+1)+"</span><span>"+esc(r.player)+" <small>▸</small></span><span>"+r.tiers.map(t=>(TIERS[t]||TIERS[0]).e).join("")+"</span><b>"+r.score+"</b></div>"+det(r)).join(""):"")+"<p class=\"fine\">"+rows.length+" of "+ROST[g].length+(REP?" dived that day.":" have dived today.")+"</p>"};
