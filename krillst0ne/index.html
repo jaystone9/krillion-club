@@ -66,6 +66,7 @@ h1 em{font-style:normal;color:var(--amber)}
 .tag{font-family:var(--display);font-size:11px;letter-spacing:.3em;color:var(--foam);margin:10px 0 0}
 .how{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--foam);max-width:30ch;font-weight:500;text-shadow:0 1px 0 rgba(20,10,40,.6);background:rgba(6,16,22,.8);padding:10px 14px;position:relative;z-index:1}
 /* home extras (Nov 30): who has dived in your group today (a count, no scores) and your streak */
+#tfoot{width:100%;max-width:420px;margin-top:10px;padding:2px 12px 12px;background:rgba(6,16,22,.9);position:relative;z-index:1}
 #homeCt{margin-top:10px;font-family:var(--display);font-size:10px;letter-spacing:.14em;line-height:1.9;color:var(--foam)}#homeCt b{color:var(--amber);font-weight:400}
 #eStreak{margin-top:6px;font-family:var(--display);font-size:11px;letter-spacing:.14em;color:var(--amber)}#eStreak:empty{display:none}
 #title .sp{flex:1}
@@ -279,9 +280,11 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
       <select id="who"><option value="">pick your name</option><option>Jay</option><option>Lauren Jane</option><option>Marti</option><option>Carolyn</option><option>Andrew</option><option>Lacey</option><option>Emma</option></select></label>
     <div class="sub hide" id="whoSet" style="margin:0 0 12px;color:var(--foam)">DIVING AS <b id="whoName" style="color:var(--amber)"></b> · <button id="whoChange" type="button" style="background:none;border:0;padding:0;color:var(--glow);font:inherit;letter-spacing:inherit;text-decoration:underline">NOT YOU?</button></div>
     <button class="big" id="begin" type="button">▼ DROP IN ▼</button>
+    <div id="tfoot">
     <div class="sub" id="sub">ONE DIVE PER DAY</div>
     <div id="homeCt" aria-live="polite"></div>
     <div class="links"><a class="clubonly" id="standL" href="https://jaystone9.github.io/krillion-club/" target="_blank" rel="noopener">CLUB STANDINGS ↗</a><a href="https://krillion.io" target="_blank" rel="noopener">THE REAL KRILLION ↗</a><button type="button" id="pastOpen" style="background:none;border:0;padding:0;font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--glow);text-decoration:underline">PAST DIVES</button><button type="button" id="repBack" class="reponly" style="background:none;border:0;padding:0;font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--glow);text-decoration:underline">← BACK TO TODAY</button></div>
+    </div>
   </div>
 
   <div id="play" class="layer hide">
@@ -412,7 +415,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796098767";
+const BUILD="1796099415";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
