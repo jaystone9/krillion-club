@@ -296,6 +296,14 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
     <textarea id="shareOut" rows="4" readonly aria-label="Your result, ready to copy"></textarea>
     <div id="repBox" style="display:none"><button class="btn alt" id="repAgain" type="button">DIVE IT AGAIN</button><button class="btn alt" id="repNext" type="button" style="display:none">NEXT MISSED</button><button class="btn alt" id="repHome" type="button">← BACK TO TODAY</button></div>
     <button class="btn alt" id="pastBtn" type="button">↺ PAST DIVES <span id="pastCt"></span></button>
+    <button class="btn alt" id="grpBtn" type="button">＋ START OR JOIN A GROUP</button>
+    <div id="grpPanel" style="display:none;margin:4px 0 18px;line-height:2.4">
+      <div id="gpNameRow">YOUR NAME <input id="gpName" maxlength="20" autocomplete="off" placeholder="your name" style="width:11em;padding:8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px"></div>
+      <div>START A GROUP <input id="gpGName" maxlength="24" autocomplete="off" placeholder="group name" style="width:11em;padding:8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px"> <input id="gpCode" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="pick a code" style="width:9em;padding:8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px"> <button type="button" id="gpGo" style="padding:8px 12px;background:var(--glow);border:0;color:#061016;font:inherit">CREATE</button></div>
+      <p class="fine" style="margin:0">Anyone with the code can join and type their name. Only people with the code see the board. Today's dive counts in your new group.</p>
+      <span id="gpNo" style="color:var(--amber)"></span>
+      <div>HAVE A CODE? <input id="gpJCode" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="group code" style="width:9em;padding:8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px"> <button type="button" id="gpJoin" style="padding:8px 12px;background:var(--glow);border:0;color:#061016;font:inherit">JOIN</button> <span id="gpJNo" style="color:var(--amber)"></span></div>
+    </div>
     <p class="fine" id="nextIn">One dive per day. The next one opens at midnight Pacific.</p>
     <button class="btn alt clubonly" id="guestLink" type="button">COPY A LINK FOR SOMEONE OUTSIDE THE CLUB</button>
     <a class="btn alt clubonly" id="standA" href="https://jaystone9.github.io/krillion-club/" target="_blank" rel="noopener">KRILLION CLUB STANDINGS ↗</a>
@@ -372,7 +380,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796095662";
+const BUILD="1796095985";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -719,18 +727,20 @@ if(GUEST)$("tag").textContent="THE DAILY DIVE · GUEST";else $("tag").textConten
   const tryCode=async()=>{$("clubNo").textContent="";const r=await useCode($("clubCode").value);if(!r)$("clubNo").textContent="Not the code."};
   $("clubGo").onclick=tryCode;$("clubCode").onkeydown=e=>{if(e.key==="Enter")tryCode()}}
   $("cgNew").onclick=()=>{$("cgNew").style.display="none";$("cgForm").style.display="";$("cgName").focus()};
-  const mk=async()=>{const nm=$("cgName").value.replace(/\s+/g," ").trim(),cd=$("cgCode").value.trim(),no=$("cgNo");no.textContent="";
-    if(nm.length<2){no.textContent="Give the group a name.";return}if(cd.length<4){no.textContent="Pick a code of 4 or more letters.";return}
-    const ch=clubHash(cd);if(ch===CLUBH||ch===FAMH||ch===HRSH){no.textContent="That code is taken. Pick another.";return}
-    $("cgGo").disabled=true;try{const r=await fetch(SBASE+"rpc/krillst0ne_gmake",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_name:nm,p_hash:await cgHash(cd)})});const j=await r.json();
-      if(!r.ok){no.textContent=/taken/.test(j&&j.message)?"That code is taken. Pick another.":"Could not make the group. Try a different name.";$("cgGo").disabled=false;return}
-      addCG({id:j[0].id,name:j[0].name,code:cd})}catch(e){no.textContent="Could not reach the store. Try again.";$("cgGo").disabled=false}};
+  const mk=()=>makeGroup($("cgName").value,$("cgCode").value,$("cgNo"),$("cgGo"));
   $("cgGo").onclick=mk;$("cgCode").onkeydown=e=>{if(e.key==="Enter")mk()};
   if($("cgInv"))$("cgInv").onclick=()=>copyText(location.origin+location.pathname.replace(/guest\/?(index\.html)?$/i,"")+"?join="+encodeURIComponent(CG.code||""),$("cgInv"),"COPIED ✓");
   /* ?join=CODE: the invite link a group's maker copies */
   {const q=new URLSearchParams(location.search),jq=q.get("join");if(jq){q.delete("join");const qs=q.toString();try{history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash)}catch(e){}setTimeout(()=>useCode(jq),0)}}}
 async function cgHash(v){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("krillst0ne-group:"+String(v).trim().toLowerCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function goGroup(g){try{localStorage.setItem("krillst0ne-group",g)}catch(e){}location.href=location.pathname.replace(/guest\/?(index\.html)?$/i,"")}
+async function makeGroup(nm,cd,no,btn){nm=String(nm).replace(/\s+/g," ").trim();cd=String(cd).trim();no.textContent="";
+  if(nm.length<2){no.textContent="Give the group a name.";return}if(cd.length<4){no.textContent="Pick a code of 4 or more letters.";return}
+  const ch=clubHash(cd);if(ch===CLUBH||ch===FAMH||ch===HRSH){no.textContent="That code is taken. Pick another.";return}
+  btn.disabled=true;try{const r=await fetch(SBASE+"rpc/krillst0ne_gmake",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_name:nm,p_hash:await cgHash(cd)})});const j=await r.json();
+    if(!r.ok){no.textContent=/taken/.test(j&&j.message)?"That code is taken. Pick another.":"Could not make the group. Try a different name.";btn.disabled=false;return}
+    addCG({id:j[0].id,name:j[0].name,code:cd})}catch(e){no.textContent="Could not reach the store. Try again.";btn.disabled=false}}
+/* a guest who already dived today and then joins or starts a group keeps that dive: it moves to the group's lock (not yet posted), so it posts under their name on reload and they can't dive twice */
+function goGroup(g){try{localStorage.setItem("krillst0ne-group",g);if(GUEST&&!REP){const gk="krillst0ne-guest-dive-"+TODAY_N,mk="krillst0ne-dive-"+TODAY_N,st=JSON.parse(localStorage.getItem(gk)||"null");if(st&&Array.isArray(st.res)&&st.res.length>=7&&!localStorage.getItem(mk)){st.posted=false;st.played=true;localStorage.setItem(mk,JSON.stringify(st))}}}catch(e){}location.href=location.pathname.replace(/guest\/?(index\.html)?$/i,"")}
 function addCG(c){let l=[];try{l=JSON.parse(localStorage.getItem("krillst0ne-cgs")||"[]")}catch(e){}l=l.filter(x=>x&&x.id!==c.id);l.push(c);try{localStorage.setItem("krillst0ne-cgs",JSON.stringify(l))}catch(e){}goGroup("cg:"+c.id)}
 /* a code is checked against the three built-in groups first, then against guest-made groups in the store */
 async function useCode(v){const hv=clubHash(v);let g=null;if(hv===CLUBH)g="club";else if(hv===FAMH)g="fam";else if(hv===HRSH)g="hrs";
@@ -738,6 +748,12 @@ async function useCode(v){const hv=clubHash(v);let g=null;if(hv===CLUBH)g="club"
   if(String(v).trim().length<4)return false;
   try{const r=await fetch(SBASE+"rpc/krillst0ne_gjoin",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_hash:await cgHash(v)})});const j=await r.json();if(Array.isArray(j)&&j[0]){addCG({id:j[0].id,name:j[0].name,code:String(v).trim()});return true}}catch(e){}
   return false}
+/* START OR JOIN A GROUP on the results screen (Nov 30, Jay: players finish on that screen and had no way back to the title) */
+{const nmOK=()=>{if(!GUEST)return true;const n=$("gpName").value.replace(/\s+/g," ").trim().slice(0,20);if(!n){$("gpNo").textContent="Type your name first.";$("gpName").focus();return false}try{localStorage.setItem("krillst0ne-name",n)}catch(e){}return true};
+  if(!GUEST)$("gpNameRow").style.display="none";
+  $("grpBtn").onclick=()=>{const o=$("grpPanel").style.display==="none";$("grpPanel").style.display=o?"":"none";if(o)(GUEST?$("gpName"):$("gpGName")).focus()};
+  const go=()=>{if(nmOK())makeGroup($("gpGName").value,$("gpCode").value,$("gpNo"),$("gpGo"))};$("gpGo").onclick=go;$("gpCode").onkeydown=e=>{if(e.key==="Enter")go()};
+  const jn=async()=>{$("gpJNo").textContent="";if(!nmOK())return;if(!await useCode($("gpJCode").value))$("gpJNo").textContent="Not the code."};$("gpJoin").onclick=jn;$("gpJCode").onkeydown=e=>{if(e.key==="Enter")jn()}}
 $("copy").onclick=()=>copyText(shareText(),$("copy"),"COPIED ✓",$("shareOut"));
 /* PAST DIVES: a calendar of every dive since #1. Played days show your score (from this device, or the store for a named player) and can be dived again; missed days can be dived; today is locked. Replays and their best scores live only on this device. */
 const PFX="krillst0ne-"+(GUEST?"guest-":""),ls=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
