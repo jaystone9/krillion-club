@@ -372,7 +372,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796094705";
+const BUILD="1796095214";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -381,19 +381,24 @@ const CLUBH=692343390,FAMH=2232555948,HRSH=43103223;function clubHash(v){let x=5
 const ROST={club:["Jay","Lauren Jane","Marti","Carolyn","Andrew","Lacey","Emma","Keeley"],fam:["Jay","Nicole","Ben","Max","Marti","Amir","Ruby","Larry"],hrs:["Jay","Emma","Mack","Jack"]};
 const GN={club:{tag:"KRILLION CLUB EDITION",board:"TODAY'S CLUB BOARD",nm:"the Club",stand:"https://jaystone9.github.io/krillion-club/",standT:"KRILLION CLUB STANDINGS ↗",standS:"CLUB STANDINGS ↗",out:"COPY A LINK FOR SOMEONE OUTSIDE THE CLUB"},fam:{tag:"KRILL FAM EDITION",board:"TODAY'S FAM BOARD",nm:"Krill Fam",stand:"https://jaystone9.github.io/krill-fam/",standT:"KRILL FAM STANDINGS ↗",standS:"FAM STANDINGS ↗",out:"COPY A LINK FOR SOMEONE OUTSIDE KRILL FAM"},hrs:{tag:"HOT RAT SUMMER EDITION",board:"TODAY'S HOT RAT BOARD",nm:"Hot Rat Summer",stand:"",standT:"",standS:"",out:"COPY A LINK FOR SOMEONE OUTSIDE HOT RAT SUMMER"}};
 const GORD=["club","fam","hrs"],GSHORT={club:"CLUB",fam:"KRILL FAM",hrs:"HOT RAT SUMMER"};
+/* groups that guests make themselves (Nov 30): kept on the device in krillst0ne-cgs as {id,name,code}; key "cg:ID". Their scores live in krillst0ne_gscores, reached only through the krillst0ne_g* functions, so no other group can list them. Anyone with the code joins and types their own name. */
+let CGS=[];try{CGS=JSON.parse(localStorage.getItem("krillst0ne-cgs")||"[]").filter(c=>c&&c.id&&c.name)}catch(e){}
+for(const c of CGS){const k="cg:"+c.id,N=String(c.name).toUpperCase();GORD.push(k);GSHORT[k]=N;ROST[k]=null;GN[k]={tag:N+" EDITION",board:"TODAY'S "+N+" BOARD",nm:c.name,stand:"",standT:"",standS:"",out:"COPY A GUEST LINK (NOT YOUR GROUP)",cg:c}}
 let HASC=false,HASF=false,HASH=false,GRP=null;try{const q=new URLSearchParams(location.search),cq=q.get("club"),fq=q.get("fam"),hq=q.get("hrs");
   if(cq&&clubHash(cq)===CLUBH)localStorage.setItem("krillst0ne-club","1");if(fq&&clubHash(fq)===FAMH)localStorage.setItem("krillst0ne-fam","1");if(hq&&clubHash(hq)===HRSH)localStorage.setItem("krillst0ne-hrs","1");
   if((cq||fq||hq)&&history.replaceState){q.delete("club");q.delete("fam");q.delete("hrs");const qs=q.toString();history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash)}
   localStorage.removeItem("krillst0ne-guest");HASC=localStorage.getItem("krillst0ne-club")==="1"||!!localStorage.getItem("krillst0ne-dive-1");if(HASC)localStorage.setItem("krillst0ne-club","1");HASF=localStorage.getItem("krillst0ne-fam")==="1";
   HASH=localStorage.getItem("krillst0ne-hrs")==="1";
-  const g=localStorage.getItem("krillst0ne-group"),hv={club:HASC,fam:HASF,hrs:HASH};GRP=hv[g]?g:(GORD.find(x=>hv[x])||null)}catch(e){}
-const HASG={club:HASC,fam:HASF,hrs:HASH},MINE=GORD.filter(x=>HASG[x]);
+  const g=localStorage.getItem("krillst0ne-group"),hv={club:HASC,fam:HASF,hrs:HASH};for(const c of CGS)hv["cg:"+c.id]=true;GRP=hv[g]?g:(GORD.find(x=>hv[x])||null)}catch(e){}
+const HASG=Object.assign({club:HASC,fam:HASF,hrs:HASH},Object.fromEntries(CGS.map(c=>["cg:"+c.id,true]))),MINE=GORD.filter(x=>HASG[x]);
 const CLUBDEV=!!GRP;
 const URLGUEST=/^#guest/i.test(location.hash)||/[?&]guest\b/i.test(location.search)||/\/guest\/?(index\.html)?$/i.test(location.pathname);
 const GUEST=!CLUBDEV||URLGUEST;if(GUEST)document.body.classList.add("guest");addEventListener("hashchange",()=>location.reload());
 if(REP)for(const g in GN)GN[g].board=GN[g].board.replace("TODAY'S","DIVE #"+REP);
-const G=GN[GRP||"club"],RO=GRP?ROST[GRP]:[];
-$("who").innerHTML='<option value="">pick your name</option>'+RO.map(n=>"<option>"+n+"</option>").join("");
+const G=GN[GRP||"club"],RO=GRP?(ROST[GRP]||[]):[],CG=(GRP&&GN[GRP]&&GN[GRP].cg)||null;
+/* in a guest-made group there is no name list: each player types their name once */
+if(CG){const i=document.createElement("input");i.id="who";i.maxLength=20;i.autocomplete="off";i.placeholder="type your name";i.style.cssText="display:block;width:100%;margin-top:6px;padding:10px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px";$("who").replaceWith(i)}
+else $("who").innerHTML='<option value="">pick your name</option>'+RO.map(n=>"<option>"+n+"</option>").join("");
 $("boardH").textContent=G.board;$("standA").href=G.stand;$("standA").textContent=G.standT;$("standL").href=G.stand;$("standL").textContent=G.standS;$("guestLink").textContent=G.out;if(!G.stand){$("standA").style.display="none";$("standL").style.display="none"}
 const cv=$("sea"),cx=cv.getContext("2d");
 let W=0,H=0,DPR=1;
@@ -684,7 +689,7 @@ function resolve(m){if(S.phase!=="input")return;S.phase="reveal";$("ans").blur()
 $("next").onclick=()=>{if(S.phase!=="result")return;audio();if(S.i<6)startRound(S.i+1);else finish()};
 $("begin").onclick=()=>{if(S.res.length>=7||!DAY)return;if(!GUEST&&!$("who").value){showWho(true);$("sub").textContent="PICK YOUR NAME FIRST";$("who").focus();return}audio();show("title",false);show("hud",true);show("snd",true);if(!S.res.length)splash();startRound(S.res.length)};
 function finish(){droneStop();S.phase="end";S.gatesHold=null;show("res",false);show("next",false);S.surf={d0:S.depth,t0:performance.now(),T:RM?400:2100};/* a 500+ finish hands straight to the 500 Club cutscene (under 100: the BEACHED whale) as the shrimp reaches the surface, and the results build underneath it. Depth goes to 0 so the view stays at the surface after the rise (the rise itself runs from S.surf.d0) */
-  let k5=false;try{const w=GUEST?"":$("who").value;if(window.KS500&&(S.score>=500||S.score<100)&&(GUEST||w)){k5=true;S.depth=0;const hi=S.score>=500;setTimeout(()=>{const y=H*.6-S.cam*PPM,f=GUEST?"Jay":w;hi?KS500.play(w,S.score,DLBL,f,S.gold,y):KS500.beach(w,S.score,DLBL,GUEST?"":w,y)},RM?450:2150)}}catch(e){}
+  let k5=false;try{const w=GUEST?"":$("who").value;if(window.KS500&&(S.score>=500||S.score<100)&&(GUEST||w)){k5=true;S.depth=0;const hi=S.score>=500;setTimeout(()=>{const y=H*.6-S.cam*PPM,f=GUEST||CG?"Jay":w;hi?KS500.play(w,S.score,DLBL,f,S.gold,y):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w,y)},RM?450:2150)}}catch(e){}
   pips();setTimeout(buildEnd,k5?(RM?750:2500):(RM?300:2000));
   /* 500 CLUB: every time a named player finishes a dive on 500+, the mermaid cutscene plays over the results */
 }
@@ -697,7 +702,7 @@ function buildEnd(){
   $("bear").innerHTML=BEAR.map(x=>"<tr"+(x===b?" class=\"on\"":"")+"><td>"+x[0]+(x[1]===700?"+":"–"+x[1])+"</td><td>"+x[2]+"</td></tr>").join("");
   $("catch").innerHTML=S.res.map((r,i)=>{const d=DAY[r.round];let h="";for(const p of ORDER.slice().reverse()){const T=TIERS[p];if(!(d.t[p]||"").split(";").filter(Boolean).length)continue;h+="<h3 style=\"color:"+T.c+"\">"+T.e+" "+T.n+" · +"+p+" · "+(function(){const all=d.t[p].split(";").filter(Boolean).map(e=>e.split("|")[0]);let show=all.slice(0,150);if(r.pts===p&&!show.includes(r.name))show.unshift(r.name);return all.length+"</h3><p>"+show.map(n=>n===r.name&&r.pts===p?"<mark>"+esc(n)+" · YOU</mark>":esc(n)).join(", ")+(all.length>show.length?" <b>and "+(all.length-show.length).toLocaleString("en-US")+" more</b>":"")+"</p>"})();for(const n in d.notes){if(d.t[p].split(";").some(e=>e.split("|")[0]===n))h+="<i>"+esc(n)+": "+esc(d.notes[n])+"</i>"}}
     return"<details><summary><span>"+TIERS[r.pts].e+"</span><span><small>"+esc(r.q)+"</small><span>"+esc(r.name)+"</span></span><b>"+r.pts+"</b></summary><div class=\"al\">"+h+"</div></details>"}).join("");
-  $("shareOut").style.display="none";$("copy").textContent="COPY";$("shareBtn").textContent="SHARE";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500;b5.style.display=window.KS500&&(hi||S.score<100)&&(GUEST||w)?"block":"none";b5.textContent=hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST?"Jay":w;hi?KS500.play(w,S.score,DLBL,f,S.gold):KS500.beach(w,S.score,DLBL,GUEST?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";loadBoard()}else postScore();showCurve();endExtras();$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
+  $("shareOut").style.display="none";$("copy").textContent="COPY";$("shareBtn").textContent="SHARE";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500;b5.style.display=window.KS500&&(hi||S.score<100)&&(GUEST||w)?"block":"none";b5.textContent=hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST||CG?"Jay":w;hi?KS500.play(w,S.score,DLBL,f,S.gold):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";loadBoard()}else postScore();showCurve();endExtras();$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
 function copyText(txt,btn,done,box){const fall=()=>{if(box){box.value=txt;box.style.display="block";box.focus();box.select()}btn.textContent="SELECT AND COPY BELOW"};try{navigator.clipboard.writeText(txt).then(()=>{btn.textContent=done},fall)}catch(e){fall()}}
 $("guestLink").onclick=()=>copyText("Try today's krillst0ne dive: https://jaystone9.github.io/krillion-club/krillst0ne/guest/",$("guestLink"),"LINK COPIED ✓",$("shareOut"));
 if(GUEST)$("tag").textContent="THE DAILY DIVE · GUEST";else $("tag").textContent=G.tag;
@@ -705,15 +710,34 @@ if(GUEST)$("tag").textContent="THE DAILY DIVE · GUEST";else $("tag").textConten
   const btn='background:none;border:0;padding:0;color:var(--glow);font:inherit;letter-spacing:inherit;text-decoration:underline',sw=(on)=>'padding:5px 10px;border:1px solid var(--glow);font:inherit;letter-spacing:inherit;cursor:pointer;'+(on?'background:var(--glow);color:#061016':'background:none;color:var(--glow)');
   const lbl=!CLUBDEV?"IN A GROUP? ENTER YOUR CODE":"IN ANOTHER GROUP TOO? ENTER ITS CODE";
   w.innerHTML=(MINE.length>1&&!URLGUEST?'<div style="margin-bottom:8px;line-height:2.2">VIEWING '+MINE.map(x=>'<button type="button" class="grpSw" data-g="'+x+'" style="'+sw(GRP===x)+'">'+GSHORT[x]+'</button>').join(' ')+'</div>':"")
-   +((MINE.length===GORD.length)?"":'<button type="button" id="clubAsk" style="'+btn+'">'+lbl+'</button><span id="clubForm" style="display:none"><input id="clubCode" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="your code" style="width:9.5em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <button type="button" id="clubGo" style="padding:6px 10px;background:var(--glow);border:0;color:#061016;font:inherit">GO</button> <span id="clubNo" style="color:var(--amber)"></span></span>');
+   +('<button type="button" id="clubAsk" style="'+btn+'">'+lbl+'</button><span id="clubForm" style="display:none"><input id="clubCode" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="your code" style="width:9.5em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <button type="button" id="clubGo" style="padding:6px 10px;background:var(--glow);border:0;color:#061016;font:inherit">GO</button> <span id="clubNo" style="color:var(--amber)"></span></span>'+' · <button type="button" id="cgNew" style="'+btn+'">START A GROUP</button><div id="cgForm" style="display:none;margin-top:8px;line-height:2.2"><input id="cgName" maxlength="24" autocomplete="off" placeholder="group name" style="width:11em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <input id="cgCode" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="pick a code" style="width:9.5em;padding:6px 8px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit"> <button type="button" id="cgGo" style="padding:6px 10px;background:var(--glow);border:0;color:#061016;font:inherit">CREATE</button><div class="fine" style="margin-top:4px">Anyone with the code can join and type their name. Only people with the code see the board.</div><span id="cgNo" style="color:var(--amber)"></span></div>')
+   +(CG&&!URLGUEST?'<div style="margin-top:8px">'+esc(CG.name.toUpperCase())+' CODE: <b style="color:var(--amber)">'+esc(CG.code||"")+'</b> · <button type="button" id="cgInv" style="'+btn+'">COPY INVITE LINK</button></div>':"");
   $("tag").insertAdjacentElement("afterend",w);
   const pick=g=>{try{localStorage.setItem("krillst0ne-group",g)}catch(e){}location.reload()};
   for(const b of w.querySelectorAll(".grpSw"))b.onclick=()=>pick(b.dataset.g);
   if($("clubAsk")){$("clubAsk").onclick=()=>{$("clubAsk").style.display="none";$("clubForm").style.display="";$("clubCode").focus()};
-  const tryCode=()=>{const hv=clubHash($("clubCode").value);let g=null;if(hv===CLUBH)g="club";else if(hv===FAMH)g="fam";else if(hv===HRSH)g="hrs";
-    if(!g){$("clubNo").textContent="Not the code.";return}
-    try{localStorage.setItem("krillst0ne-"+g,"1");localStorage.setItem("krillst0ne-group",g)}catch(e){}location.href=location.pathname.replace(/guest\/?(index\.html)?$/i,"")};
-  $("clubGo").onclick=tryCode;$("clubCode").onkeydown=e=>{if(e.key==="Enter")tryCode()}}}
+  const tryCode=async()=>{$("clubNo").textContent="";const r=await useCode($("clubCode").value);if(!r)$("clubNo").textContent="Not the code."};
+  $("clubGo").onclick=tryCode;$("clubCode").onkeydown=e=>{if(e.key==="Enter")tryCode()}}
+  $("cgNew").onclick=()=>{$("cgNew").style.display="none";$("cgForm").style.display="";$("cgName").focus()};
+  const mk=async()=>{const nm=$("cgName").value.replace(/\s+/g," ").trim(),cd=$("cgCode").value.trim(),no=$("cgNo");no.textContent="";
+    if(nm.length<2){no.textContent="Give the group a name.";return}if(cd.length<4){no.textContent="Pick a code of 4 or more letters.";return}
+    const ch=clubHash(cd);if(ch===CLUBH||ch===FAMH||ch===HRSH){no.textContent="That code is taken. Pick another.";return}
+    $("cgGo").disabled=true;try{const r=await fetch(SBASE+"rpc/krillst0ne_gmake",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_name:nm,p_hash:await cgHash(cd)})});const j=await r.json();
+      if(!r.ok){no.textContent=/taken/.test(j&&j.message)?"That code is taken. Pick another.":"Could not make the group. Try a different name.";$("cgGo").disabled=false;return}
+      addCG({id:j[0].id,name:j[0].name,code:cd})}catch(e){no.textContent="Could not reach the store. Try again.";$("cgGo").disabled=false}};
+  $("cgGo").onclick=mk;$("cgCode").onkeydown=e=>{if(e.key==="Enter")mk()};
+  if($("cgInv"))$("cgInv").onclick=()=>copyText(location.origin+location.pathname.replace(/guest\/?(index\.html)?$/i,"")+"?join="+encodeURIComponent(CG.code||""),$("cgInv"),"COPIED ✓");
+  /* ?join=CODE: the invite link a group's maker copies */
+  {const q=new URLSearchParams(location.search),jq=q.get("join");if(jq){q.delete("join");const qs=q.toString();try{history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash)}catch(e){}setTimeout(()=>useCode(jq),0)}}}
+async function cgHash(v){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("krillst0ne-group:"+String(v).trim().toLowerCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function goGroup(g){try{localStorage.setItem("krillst0ne-group",g)}catch(e){}location.href=location.pathname.replace(/guest\/?(index\.html)?$/i,"")}
+function addCG(c){let l=[];try{l=JSON.parse(localStorage.getItem("krillst0ne-cgs")||"[]")}catch(e){}l=l.filter(x=>x&&x.id!==c.id);l.push(c);try{localStorage.setItem("krillst0ne-cgs",JSON.stringify(l))}catch(e){}goGroup("cg:"+c.id)}
+/* a code is checked against the three built-in groups first, then against guest-made groups in the store */
+async function useCode(v){const hv=clubHash(v);let g=null;if(hv===CLUBH)g="club";else if(hv===FAMH)g="fam";else if(hv===HRSH)g="hrs";
+  if(g){try{localStorage.setItem("krillst0ne-"+g,"1")}catch(e){}goGroup(g);return true}
+  if(String(v).trim().length<4)return false;
+  try{const r=await fetch(SBASE+"rpc/krillst0ne_gjoin",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_hash:await cgHash(v)})});const j=await r.json();if(Array.isArray(j)&&j[0]){addCG({id:j[0].id,name:j[0].name,code:String(v).trim()});return true}}catch(e){}
+  return false}
 $("copy").onclick=()=>copyText(shareText(),$("copy"),"COPIED ✓",$("shareOut"));
 /* PAST DIVES: a calendar of every dive since #1. Played days show your score (from this device, or the store for a named player) and can be dived again; missed days can be dived; today is locked. Replays and their best scores live only on this device. */
 const PFX="krillst0ne-"+(GUEST?"guest-":""),ls=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
@@ -722,7 +746,7 @@ function goReplay(n){const st=ls(repKey(n));if(st&&Array.isArray(st.res)&&st.res
   const h=(/^#guest/i.test(location.hash)?"#guest-":"#")+"replay"+n;if(location.hash===h)location.reload();else location.hash=h}
 function goToday(){location.href=location.pathname+location.search+(/^#guest/i.test(location.hash)?"#guest":"")}
 async function pastData(){const off={};for(let n=1;n<TODAY_N;n++){const st=ls(PFX+"dive-"+n);if(st&&Array.isArray(st.res)&&st.res.length>=7)off[n]={res:st.res,score:st.res.reduce((a,x)=>a+(x.pts||0),0)}}
-  const w=GUEST?"":$("who").value;if(w)try{const rows=await (await sb("?player=eq."+encodeURIComponent(w)+"&dive=lt."+TODAY_N+"&select=dive,score,tiers,answers")).json();if(Array.isArray(rows))for(const r of rows)if(!off[r.dive])off[r.dive]={score:r.score,res:r.tiers.map((p,k)=>({name:(r.answers&&r.answers[k])||"",pts:p}))}}catch(e){}
+  const w=GUEST?"":$("who").value;if(w&&!CG)try{const rows=await (await sb("?player=eq."+encodeURIComponent(w)+"&dive=lt."+TODAY_N+"&select=dive,score,tiers,answers")).json();if(Array.isArray(rows))for(const r of rows)if(!off[r.dive])off[r.dive]={score:r.score,res:r.tiers.map((p,k)=>({name:(r.answers&&r.answers[k])||"",pts:p}))}}catch(e){}
   const best={};for(let n=1;n<TODAY_N;n++){const b=ls(bestKey(n));if(b&&typeof b.score==="number")best[n]=b}
   const missed=[];for(let n=TODAY_N-1;n>=1;n--)if(!off[n])missed.push(n);
   return{off,best,missed,today:DONE_ON(TODAY_N)}}
@@ -781,24 +805,29 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({seen:S.seen,res:S.r
 try{if(location.hash==="#testreset")localStorage.removeItem(KEY)}catch(e){}
 try{const nm=localStorage.getItem(NKEY)||"";$("who").value=nm==="__guest"?"":nm}catch(e){}
 function showWho(pick){const w=$("who").value;const set=!!w&&!pick;document.querySelector(".who").classList.toggle("hide",set);document.querySelector(".who").style.display=set?"none":"";$("whoSet").classList.toggle("hide",!set);$("whoSet").style.display=set?"":"none";$("whoName").textContent=w.toUpperCase()}
-$("who").onchange=()=>{try{localStorage.setItem(NKEY,$("who").value)}catch(e){}showWho(false);if(DAY)$("sub").textContent=subLine();checkRemote()};
+$("who").onchange=()=>{if(CG)$("who").value=$("who").value.replace(/\s+/g," ").trim().slice(0,20);try{localStorage.setItem(NKEY,$("who").value)}catch(e){}showWho(false);if(DAY)$("sub").textContent=subLine();checkRemote()};
 $("whoChange").onclick=()=>showWho(true);
 /* ---------- shared score store ---------- */
 const SBASE="https://apjlbzyiszkgwyhpvyiq.supabase.co/rest/v1/",SB=SBASE+"krillst0ne_scores",SBK="sb_publishable_YM9K9YqwnTvz77h7Y-K_cQ_I8HQuWKT";
 function sb(q,opt){return fetch(SB+q,Object.assign({headers:{apikey:SBK,"Content-Type":"application/json",Prefer:"return=minimal"}},opt||{}))}
+function grpc(f,b){return fetch(SBASE+"rpc/"+f,{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify(b)})}
+async function gboard(n){const j=await (await grpc("krillst0ne_gboard",{p_grp:CG.id,p_dive:n})).json();if(!Array.isArray(j))throw 0;return j}
 async function postScore(){if(REP){$("saveMsg").textContent="Replay · just for you, not posted to the board.";if(!GUEST)loadBoard();return}if(GUEST){$("saveMsg").textContent="Guest dive. Your score stays on this device.";return}const w=$("who").value;if(!w||S.res.length<7){$("saveMsg").textContent=w?"":"No name was picked, so this score was not saved. Copy your result and send it to Jay.";loadBoard();return}
   $("saveMsg").textContent="Saving your score…";
+  if(CG){try{const r=await grpc("krillst0ne_gpost",{p_grp:CG.id,p_dive:DIVE_N,p_player:w,p_tiers:S.res.map(r=>r.pts),p_answers:S.res.map(r=>String(r.name||"").slice(0,60))});const j=await r.json();if(!r.ok)throw 0;
+    S.posted=true;save();$("saveMsg").textContent=j==="ok"?"Score saved to "+G.nm+" ✓":G.nm+" already has a dive from "+w+" today, so that one stands."}catch(e){$("saveMsg").textContent="Could not save your score. Copy your result and share it."}
+    loadBoard();return}
   try{const r=await sb("",{method:"POST",body:JSON.stringify({dive:DIVE_N,player:w,score:S.score,tiers:S.res.map(r=>r.pts),answers:S.res.map(r=>String(r.name).slice(0,60))})});
     if(r.ok||r.status===409){S.posted=true;save();$("saveMsg").textContent=r.ok?"Score saved to "+G.nm+" ✓":(G.nm==="the Club"?"The Club":G.nm)+" already has a dive from "+w+" today, so that one stands."}else throw 0}
   catch(e){$("saveMsg").textContent="Could not save your score. Copy your result and send it to Jay."}
   loadBoard()}
-async function loadBoard(){if(GUEST)return;try{const all=await (await sb("?dive=eq."+DIVE_N+"&select=player,score,tiers,answers&order=score.desc")).json();if(!Array.isArray(all))throw 0;const w=$("who").value;
+async function loadBoard(){if(GUEST)return;try{const all=CG?await gboard(DIVE_N):await (await sb("?dive=eq."+DIVE_N+"&select=player,score,tiers,answers&order=score.desc")).json();if(!Array.isArray(all))throw 0;const w=$("who").value;
     /* a player in more than one group (Jay, Marti, Emma) sees every board they belong to once they have finished, active group first. Club and Fam go by the picked name; Hot Rat Summer is private, so its board also needs its code on this device. */
-    const cur=GRP||"club",ext=w?GORD.filter(g=>g!==cur&&ROST[g].includes(w)&&(g!=="hrs"||HASH)):[],gs=[cur].concat(ext),BOTH=gs.length>1;
+    const cur=GRP||"club",ext=w&&!CG?GORD.filter(g=>g!==cur&&ROST[g]&&ROST[g].includes(w)&&(g!=="hrs"||HASH)):[],gs=[cur].concat(ext),BOTH=gs.length>1;
     /* tap a name to see what that player answered, round by round (the board only shows after your own dive is done) */
     const det=r=>"<div class=\"ans\" hidden>"+r.tiers.map((t,k)=>{const T=TIERS[t]||TIERS[0],a=(r.answers&&r.answers[k])||"";return "<div><span>"+T.e+"</span><span><i>"+esc(DAY&&DAY[k]?DAY[k].q:"Round "+(k+1))+"</i>"+(a?esc(a):"<em>no answer</em>")+"</span><b>"+t+"</b></div>"}).join("")+"</div>";
-    const sect=g=>{const rows=all.filter(r=>ROST[g].includes(r.player));return (BOTH?"<h2 style=\"margin:16px 0 6px\">"+GN[g].board+"</h2>":"")+(rows.length?"<p class=\"fine\" style=\"margin:0 0 4px\">Tap a name to see their answers.</p>"+rows.map((r,i)=>"<div class=\"r"+(r.player===w?" me":"")+"\" style=\"animation-delay:"+(i*.07).toFixed(2)+"s\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\"><span>"+(i+1)+"</span><span>"+esc(r.player)+" <small>▸</small></span><span>"+r.tiers.map(t=>(TIERS[t]||TIERS[0]).e).join("")+"</span><b>"+r.score+"</b></div>"+det(r)).join(""):"")+"<p class=\"fine\">"+rows.length+" of "+ROST[g].length+(REP?" dived that day.":" have dived today.")+"</p>"};
-    if(REP){const others=all.filter(r=>ROST[gs[0]].includes(r.player)&&r.player!==w),pl=others.filter(r=>r.score>S.score).length+1,ord=k=>k+(["th","st","nd","rd"][(k%100-20)%10]||["th","st","nd","rd"][k%100]||"th");$("saveMsg").textContent="Replay · not posted. Your "+S.score+" would have placed "+ord(pl)+" of "+(others.length+1)+" that day."}
+    const sect=g=>{const rows=ROST[g]?all.filter(r=>ROST[g].includes(r.player)):all;return (BOTH?"<h2 style=\"margin:16px 0 6px\">"+GN[g].board+"</h2>":"")+(rows.length?"<p class=\"fine\" style=\"margin:0 0 4px\">Tap a name to see their answers.</p>"+rows.map((r,i)=>"<div class=\"r"+(r.player===w?" me":"")+"\" style=\"animation-delay:"+(i*.07).toFixed(2)+"s\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\"><span>"+(i+1)+"</span><span>"+esc(r.player)+" <small>▸</small></span><span>"+r.tiers.map(t=>(TIERS[t]||TIERS[0]).e).join("")+"</span><b>"+r.score+"</b></div>"+det(r)).join(""):"")+"<p class=\"fine\">"+(ROST[g]?rows.length+" of "+ROST[g].length+(REP?" dived that day.":" have dived today."):rows.length+(rows.length===1?" diver":" divers")+(REP?" that day.":" so far today."))+"</p>"};
+    if(REP){const others=all.filter(r=>(!ROST[gs[0]]||ROST[gs[0]].includes(r.player))&&r.player!==w),pl=others.filter(r=>r.score>S.score).length+1,ord=k=>k+(["th","st","nd","rd"][(k%100-20)%10]||["th","st","nd","rd"][k%100]||"th");$("saveMsg").textContent="Replay · not posted. Your "+S.score+" would have placed "+ord(pl)+" of "+(others.length+1)+" that day."}
     $("boardH").style.display=BOTH?"none":"";
     $("board").innerHTML=gs.map(sect).join("");
     $("board").onclick=e=>{const row=e.target.closest(".r");if(!row)return;const d=row.nextElementSibling;if(!d||!d.classList.contains("ans"))return;const open=d.hidden;d.hidden=!open;row.setAttribute("aria-expanded",open?"true":"false");const c=row.querySelector("small");if(c)c.textContent=open?"▾":"▸"};
@@ -820,7 +849,7 @@ async function showCurve(){try{
 /* a dive already made under this name on another device locks this one too */
 /* the Club store is the record. On opening: a device with no dive today shows the one this name already posted elsewhere; a device holding a finished dive that no longer matches the store (a retake on another device, or a score cleared for a retake) follows the store. A dive in progress is left alone. */
 async function checkRemote(){const w=$("who").value;if(REP||GUEST||!w||!DAY)return;const done=S.res.length>=7;if(!done&&(S.res.length>0||S.phase!=="title"))return;
-  try{const rows=await (await sb("?dive=eq."+DIVE_N+"&player=eq."+encodeURIComponent(w)+"&select=tiers,answers")).json();if(!Array.isArray(rows))return;
+  try{const rows=CG?(await gboard(DIVE_N)).filter(r=>r.player===w):await (await sb("?dive=eq."+DIVE_N+"&player=eq."+encodeURIComponent(w)+"&select=tiers,answers")).json();if(!Array.isArray(rows))return;
     if(!rows[0]){if(done&&S.posted){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}return}
     const r=rows[0];if(done){if(!S.posted)return;const same=S.res.map(x=>x.pts).join("/")===r.tiers.join("/")&&S.res.every((x,i)=>(x.name||"")===((r.answers&&r.answers[i])||""));if(same)return}else if(S.phase!=="title")return;
     S.res=r.tiers.map((p,i)=>({q:DAY[i].q,name:(r.answers&&r.answers[i])||"",pts:p,round:i}));S.seen=6;S.posted=true;S.played=true;S.score=S.res.reduce((a,x)=>a+x.pts,0);S.depth=0;S.gold=false;save();S.phase="end";show("title",false);buildEnd()}catch(e){}}
