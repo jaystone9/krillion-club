@@ -426,7 +426,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796345993";
+const BUILD="1796347027";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -976,7 +976,7 @@ async function loadBoard(){if(GUEST)return;try{const w=$("who").value,cur=GRP||"
     $("board").onclick=e=>{const tb=e.target.closest(".btab");if(tb){window.__bt=tb.dataset.g;draw();return}const row=e.target.closest(".r");if(!row)return;const d=row.nextElementSibling;if(!d||!d.classList.contains("ans"))return;const open=d.hidden;d.hidden=!open;row.setAttribute("aria-expanded",open?"true":"false");const c=row.querySelector("small");if(c)c.textContent=open?"▾":"▸"};
     $("board").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("r")){e.preventDefault();e.target.click()}}}
   catch(e){$("board").innerHTML="<p class=\"fine\">The board could not be loaded right now.</p>"}}
-/* where you landed among everyone who dived today, Club and guests alike */
+/* where you landed among everyone who dived today (% is of the other divers, so the top score reads 100%) */
 async function showCurve(){try{
   if(!S.played&&!REP){const r=await fetch(SBASE+"krillst0ne_plays",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({dive:DIVE_N,score:S.score,club:!GUEST})});if(r.ok){S.played=true;save()}}
   const rows=await (await fetch(SBASE+"krillst0ne_plays?dive=eq."+DIVE_N+"&select=score",{headers:{apikey:SBK}})).json();if(!Array.isArray(rows))throw 0;
@@ -986,7 +986,7 @@ async function showCurve(){try{
   const line=pts.map((p,i)=>(i?"L":"M")+px(p[0])+","+py(p[1])).join(" ");
   $("curve").innerHTML='<svg viewBox="0 0 '+CW+' '+(CH+18)+'" style="width:100%;height:auto;display:block;margin-top:14px"><path class="cvA" d="'+line+' L'+CW+','+CH+' L0,'+CH+' Z" fill="rgba(125,249,200,.16)"/><path class="cvL" pathLength="1" d="'+line+'" fill="none" stroke="#7df9c8" stroke-width="2"/><line x1="0" y1="'+CH+'" x2="'+CW+'" y2="'+CH+'" stroke="#1f4450"/><line class="cvY" x1="'+me+'" y1="6" x2="'+me+'" y2="'+CH+'" stroke="#ffb454" stroke-width="2"/><circle class="cvY" cx="'+me+'" cy="6" r="4" fill="#ffb454"/>'+(n>1?'<line x1="'+px(avg)+'" y1="14" x2="'+px(avg)+'" y2="'+CH+'" stroke="#e9f5f2" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>':"")+[0,100,200,300,400,500,600,700].filter(v=>Math.abs(v-S.score)>42).map(v=>'<text x="'+px(v)+'" y="'+(CH+13)+'" font-size="9" fill="#86a9ad" text-anchor="'+(v===0?"start":v===700?"end":"middle")+'" font-family="IBM Plex Mono,monospace">'+v+'</text>').join("")+'<text x="'+Math.max(14,Math.min(CW-14,+me))+'" y="'+(CH+13)+'" font-size="9" font-weight="700" fill="#ffb454" text-anchor="middle" font-family="IBM Plex Mono,monospace" paint-order="stroke" stroke="#061016" stroke-width="4">YOU</text></svg>';
   const lower=xs.filter(v=>v<S.score).length;
-  $("curveMsg").textContent=REP?(rows.length?"YOUR REPLAY WOULD BE DEEPER THAN "+Math.round(rows.filter(r=>r.score<S.score).length/rows.length*100)+"% OF DIVE #"+REP+"'S "+rows.length+" DIVERS":""):n<2?"You are the first one down today. The curve fills in as others dive.":"DEEPER THAN "+Math.round(lower/(n-1)*100)+"% OF TODAY'S OTHER DIVERS · "+n+" SO FAR, CLUB AND GUESTS";
+  $("curveMsg").textContent=REP?(rows.length?"YOUR REPLAY WOULD BE DEEPER THAN "+Math.round(rows.filter(r=>r.score<S.score).length/rows.length*100)+"% OF DIVE #"+REP+"'S "+rows.length+" DIVERS":""):n<2?"You are the first one down today. The curve fills in as others dive.":"DEEPER THAN "+Math.round(lower/(n-1)*100)+"% OF TODAY'S DIVERS · "+n+" SO FAR";
   const df=S.score-avg;$("curveAvg").textContent=n<2?"":(REP?"THAT DAY'S AVERAGE ":"TODAY'S AVERAGE ")+avg+" (DASHED LINE) · TOP SCORE "+top+" · YOU "+S.score+(df===0?", RIGHT ON AVERAGE":df>0?", "+df+" ABOVE AVERAGE":", "+(-df)+" BELOW AVERAGE");
 }catch(e){$("curve").innerHTML="";$("curveMsg").textContent=""}}
 /* a dive already made under this name on another device locks this one too */
