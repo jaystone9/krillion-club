@@ -426,7 +426,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796413944";
+const BUILD="1796414037";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -923,7 +923,12 @@ async function leagueDesk(){const lab={};for(const g of MINE)if(!g.startsWith("c
   let v=[];try{v=await (await fetch(SBASE+"krillst0ne_verdicts?grps=ov.{"+keys.map(k=>encodeURIComponent('"'+k+'"')).join(",")+"}&created_at=gt."+encodeURIComponent(since)+"&select=id,cid,dive,prompt,player,answer,status,pts,old_score,new_score,reason,grps&order=id&limit=40",{headers:{apikey:SBK}})).json()}catch(e){return}
   if(!Array.isArray(v))return;
   const fin=n=>{if(n<TODAY_N)return true;for(const k of ["krillst0ne-dive-"+n,"krillst0ne-guest-dive-"+n]){try{const st=JSON.parse(localStorage.getItem(k)||"null");if(st&&Array.isArray(st.res)&&st.res.length>=7)return true}catch(e){}}return false};
-  v=v.filter(x=>!seen.includes(x.id)&&x.cid!==CID&&!(nm&&x.player===nm)&&x.player&&x.player!=="guest"&&(x.grps||[]).some(k=>lab[k])&&fin(x.dive));if(!v.length)return;
+  v=v.filter(x=>!seen.includes(x.id)&&x.cid!==CID&&!(nm&&x.player===nm)&&x.player&&x.player!=="guest"&&(x.grps||[]).some(k=>lab[k])&&fin(x.dive));
+  /* challenges sent but not decided yet (krillst0ne_open_challenges reads the CHALLENGE notes; seen note ids in krillst0ne-pseen) */
+  let pseen=[];try{pseen=JSON.parse(localStorage.getItem("krillst0ne-pseen")||"[]")}catch(e){}
+  let pv=[];try{pv=await (await fetch(SBASE+"rpc/krillst0ne_open_challenges",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_keys:keys})})).json()}catch(e){}
+  if(!Array.isArray(pv))pv=[];pv=pv.filter(x=>!pseen.includes(x.id)&&x.cid!==CID&&!(nm&&x.player===nm)&&(x.grps||[]).some(k=>lab[k])&&fin(x.dive));
+  if(!v.length&&!pv.length)return;
   const b=document.createElement("div");b.id="lBan";b.setAttribute("role","status");
   b.style.cssText="position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;width:min(92vw,440px);max-height:70vh;overflow:auto;box-sizing:border-box;padding:12px 14px;background:#0b1c26;border:1px solid var(--amber);color:var(--foam);font-size:13px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.5)";
   const line=x=>{const g=(x.grps||[]).filter(k=>lab[k]).map(k=>lab[k]).join(" · ");
@@ -931,10 +936,11 @@ async function leagueDesk(){const lab={};for(const g of MINE)if(!g.startsWith("c
     return "<div style=\"margin-bottom:8px\">"+head+(x.status==="accepted"
       ?" → <span style=\"color:var(--glow)\">✓ accepted</span>"+(x.pts!=null?", "+x.pts+" points":"")+(x.old_score!=null&&x.new_score!=null?". "+esc(x.player)+": "+x.old_score+" → "+x.new_score:"")+"."+(x.reason?" "+esc(x.reason):"")+(x.pts!=null?" It counts for anyone who gave it.":"")
       :" → <span style=\"color:var(--drift)\">✗ not accepted</span>"+(x.reason?": "+esc(x.reason):"")+".")+"</div>"};
-  b.innerHTML="<div style=\"font-family:var(--display);font-size:11px;letter-spacing:.14em;color:var(--amber);margin-bottom:6px\">⚑ QUESTION DESK · YOUR GROUPS</div>"+v.map(line).join("")
+  const pline=x=>"<div style=\"margin-bottom:8px\"><small style=\"color:var(--drift)\">"+esc((x.grps||[]).filter(k=>lab[k]).map(k=>lab[k]).join(" · "))+" · DIVE #"+x.dive+", PROMPT "+x.prompt+"</small><br><b>"+esc(x.player)+"</b> "+(x.kind==="tier"?"challenged the tier of":"is challenging to get")+" <b>"+esc(x.answer||"an answer")+"</b>"+(x.kind==="tier"?"":" counted")+(x.why?" <span style=\"color:var(--drift)\">(\u201c"+esc(x.why)+"\u201d)</span>":"")+" → <span style=\"color:var(--amber)\">⏳ waiting on the desk</span>. You'll see the verdict here once it's decided.</div>";
+  b.innerHTML="<div style=\"font-family:var(--display);font-size:11px;letter-spacing:.14em;color:var(--amber);margin-bottom:6px\">⚑ QUESTION DESK · YOUR GROUPS</div>"+pv.map(pline).join("")+v.map(line).join("")
     +"<div style=\"text-align:right;margin-top:4px\"><button type=\"button\" id=\"lOk\" style=\"padding:7px 12px;background:none;border:1px solid var(--amber);color:var(--amber);font:inherit\">GOT IT</button></div>";
   document.body.appendChild(b);
-  $("lOk").onclick=()=>{let s2=[];try{s2=JSON.parse(localStorage.getItem("krillst0ne-vseen")||"[]")}catch(e){}try{localStorage.setItem("krillst0ne-vseen",JSON.stringify(s2.concat(v.map(x=>x.id)).slice(-200)))}catch(e){}b.remove()}}
+  $("lOk").onclick=()=>{let s2=[];try{s2=JSON.parse(localStorage.getItem("krillst0ne-vseen")||"[]")}catch(e){}try{localStorage.setItem("krillst0ne-vseen",JSON.stringify(s2.concat(v.map(x=>x.id)).slice(-200)));localStorage.setItem("krillst0ne-pseen",JSON.stringify(pseen.concat(pv.map(x=>x.id)).slice(-200)))}catch(e){}b.remove()}}
 setTimeout(async()=>{try{await verdicts()}catch(e){}try{await leagueDesk()}catch(e){}},1200);
 $("chFold").onclick=()=>{const o=$("chBox").style.display==="none";$("chBox").style.display=o?"":"none";$("chArr").textContent=o?"▾":"▸";$("chFold").setAttribute("aria-expanded",o);if(o)chFill()};
 $("chQ").onchange=()=>{$("chA").value="";chFill()};
