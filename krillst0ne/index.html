@@ -426,7 +426,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796345833";
+const BUILD="1796345993";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -898,8 +898,8 @@ function chFill(){const q=$("chQ");if(!q||!S.res.length)return;const sel=+q.valu
   $("chFine").textContent=REP?"This is a replay, so your score stays as it is, but a fair answer gets added for everyone.":(GUEST||!nm?"You're playing as a guest, so your score can't be changed, but a fair answer gets added for everyone.":"If the desk agrees, the answer is added and your score is fixed on the board ("+nm+"). Phones may show the old score until they refresh.");
   $("chSent").textContent=done.length?done.length+" challenge"+(done.length>1?"s":"")+" sent for this dive.":""}
 /* verdicts: the question desk's answers to this device's challenges (krillst0ne_verdicts, written by the review), shown once as a banner */
-async function verdicts(){if(!CID)return;let seen=[];try{seen=JSON.parse(localStorage.getItem("krillst0ne-vseen")||"[]")}catch(e){}
-  let v=[];try{v=await (await fetch(SBASE+"krillst0ne_verdicts?cid=eq."+encodeURIComponent(CID)+"&select=id,dive,prompt,answer,status,pts,old_score,new_score,reason&order=id",{headers:{apikey:SBK}})).json()}catch(e){return}
+async function verdicts(){let nm="";try{nm=localStorage.getItem("krillst0ne-name")||""}catch(e){}if(nm==="__guest")nm="";const ids=[CID,nm?"name:"+nm:""].filter(Boolean);if(!ids.length)return;let seen=[];try{seen=JSON.parse(localStorage.getItem("krillst0ne-vseen")||"[]")}catch(e){}
+  let v=[];try{v=await (await fetch(SBASE+"krillst0ne_verdicts?cid=in.("+ids.map(x=>encodeURIComponent('"'+x.replace(/"/g,"")+'"')).join(",")+")&select=id,dive,prompt,answer,status,pts,old_score,new_score,reason&order=id",{headers:{apikey:SBK}})).json()}catch(e){return}
   if(!Array.isArray(v))return;v=v.filter(x=>!seen.includes(x.id));if(!v.length)return;
   let fixed=false;
   for(const x of v)if(x.status==="accepted"&&x.pts!=null)for(const k of ["krillst0ne-dive-"+x.dive,"krillst0ne-guest-dive-"+x.dive]){try{const st=JSON.parse(localStorage.getItem(k)||"null");const r=st&&st.res&&st.res[x.prompt-1];if(r&&(r.pts!==x.pts||r.name!==x.answer)){r.pts=x.pts;if(x.answer)r.name=x.answer;localStorage.setItem(k,JSON.stringify(st));if(x.dive===DIVE_N&&!REP)fixed=true}}catch(e){}}
