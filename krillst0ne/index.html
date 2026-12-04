@@ -427,7 +427,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796414691";
+const BUILD="1796417145";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -917,6 +917,8 @@ async function verdicts(){let nm="";try{nm=localStorage.getItem("krillst0ne-name
    Spoiler rule: only dives this device has finished, or dives whose day is over. Your own challenges are left to the banner above. Seen ids share krillst0ne-vseen. */
 async function vgKey(id){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("krillst0ne-vg:"+id));return "g:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16)}
 async function myLabs(){const lab={};for(const g of MINE)if(!g.startsWith("cg:"))lab[g]=GSHORT[g];for(const c of CGS){try{lab[await vgKey(c.id)]=String(c.name).toUpperCase()}catch(e){}}return lab}
+/* verdict reasons are written to the challenger ("Your score didn't change: …"); when someone else reads them, say whose (Dec 4) */
+function theirRsn(x){return String(x.reason||"").replace(/\bYour score\b/g,(x.player||"Their")+"'s score").replace(/\byour first try\b/g,"their first try")}
 /* every challenge on the dive being viewed, from this device and from players in its groups, with where each one stands (Jay, Dec 4). Lives in the challenge panel; the fold label shows the count. */
 async function loadChAll(){const el=$("chAll");if(!el||!S.res||S.res.length<7)return;const lab=await myLabs();
   let v=[];try{v=await (await fetch(SBASE+"rpc/krillst0ne_dive_challenges",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_dive:DIVE_N,p_keys:Object.keys(lab),p_cid:CID||""})})).json()}catch(e){el.innerHTML="<small style=\"color:var(--drift)\">Couldn't load this dive's challenges.</small>";return}
@@ -926,7 +928,7 @@ async function loadChAll(){const el=$("chAll");if(!el||!S.res||S.res.length<7)re
   const hd="<div style=\"display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px\"><small style=\"font-family:var(--display);letter-spacing:.12em;color:var(--amber)\">ALL CHALLENGES · DIVE #"+DIVE_N+"</small><button type=\"button\" id=\"chAllR\" style=\"background:none;border:0;color:var(--drift);font:inherit;font-size:12px;padding:4px\">↻ REFRESH</button></div>";
   if(!v.length){el.innerHTML=hd+"<small style=\"color:var(--drift)\">No challenges on this dive yet from your groups.</small>";$("chAllR").onclick=loadChAll;return}
   el.innerHTML=hd+v.map(x=>{const who=x.mine?"You":esc(x.player||"?"),ans=esc(x.v_answer||x.answer||"an answer");
-    const st=x.status==="accepted"?"<span style=\"color:var(--glow)\">✓ accepted</span>"+(x.pts!=null?" · "+x.pts+" pts":"")+(x.old_score!=null&&x.new_score!=null?" · "+x.old_score+" → "+x.new_score:"")+(x.reason?" · "+esc(x.reason):"")
+    const st=x.status==="accepted"?"<span style=\"color:var(--glow)\">✓ accepted</span>"+(x.pts!=null?" · "+x.pts+" pts":"")+(x.old_score!=null&&x.new_score!=null?" · "+x.old_score+" → "+x.new_score:"")+(x.reason?" · "+esc(x.mine?x.reason:theirRsn(x)):"")
       :x.status==="declined"?"<span style=\"color:var(--drift)\">✗ not accepted</span>"+(x.reason?" · "+esc(x.reason):"")
       :"<span style=\"color:var(--amber)\">⏳ waiting on the desk</span>";
     return "<div style=\"padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45\"><small style=\"color:var(--drift)\">PROMPT "+x.prompt+"</small><br><b>"+who+"</b> · "+(x.kind==="tier"?"tier of ":"")+"<b>"+ans+"</b>"+(x.why?" <span style=\"color:var(--drift)\">(\u201c"+esc(x.why)+"\u201d)</span>":"")+"<br>"+st+"</div>"}).join("")
@@ -951,7 +953,7 @@ async function leagueDesk(){const lab=await myLabs();
   const line=x=>{const g=(x.grps||[]).filter(k=>lab[k]).map(k=>lab[k]).join(" · ");
     const head="<small style=\"color:var(--drift)\">"+esc(g)+" · DIVE #"+x.dive+", PROMPT "+x.prompt+"</small><br><b>"+esc(x.player)+"</b> challenged <b>"+esc(x.answer||"an answer")+"</b>";
     return "<div style=\"margin-bottom:8px\">"+head+(x.status==="accepted"
-      ?" → <span style=\"color:var(--glow)\">✓ accepted</span>"+(x.pts!=null?", "+x.pts+" points":"")+(x.old_score!=null&&x.new_score!=null?". "+esc(x.player)+": "+x.old_score+" → "+x.new_score:"")+"."+(x.reason?" "+esc(x.reason):"")+(x.pts!=null?" It counts for anyone who gave it.":"")
+      ?" → <span style=\"color:var(--glow)\">✓ accepted</span>"+(x.pts!=null?", "+x.pts+" points":"")+(x.old_score!=null&&x.new_score!=null?". "+esc(x.player)+": "+x.old_score+" → "+x.new_score:"")+"."+(x.reason?" "+esc(theirRsn(x)):"")+(x.pts!=null?" It counts for anyone who gave it.":"")
       :" → <span style=\"color:var(--drift)\">✗ not accepted</span>"+(x.reason?": "+esc(x.reason):"")+".")+"</div>"};
   const pline=x=>"<div style=\"margin-bottom:8px\"><small style=\"color:var(--drift)\">"+esc((x.grps||[]).filter(k=>lab[k]).map(k=>lab[k]).join(" · "))+" · DIVE #"+x.dive+", PROMPT "+x.prompt+"</small><br><b>"+esc(x.player)+"</b> "+(x.kind==="tier"?"challenged the tier of":"is challenging to get")+" <b>"+esc(x.answer||"an answer")+"</b>"+(x.kind==="tier"?"":" counted")+(x.why?" <span style=\"color:var(--drift)\">(\u201c"+esc(x.why)+"\u201d)</span>":"")+" → <span style=\"color:var(--amber)\">⏳ waiting on the desk</span>. You'll see the verdict here once it's decided.</div>";
   b.innerHTML="<div style=\"font-family:var(--display);font-size:11px;letter-spacing:.14em;color:var(--amber);margin-bottom:6px\">⚑ QUESTION DESK · YOUR GROUPS</div>"+pv.map(pline).join("")+v.map(line).join("")
