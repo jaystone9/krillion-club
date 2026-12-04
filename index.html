@@ -265,7 +265,8 @@ const dayName=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'s
 let state=JSON.parse(document.getElementById('state').textContent);
 try{const L=JSON.parse(localStorage.getItem('krillion-league')||'null');if(L&&L.rev>state.rev)state=L}catch(e){}
 const RDAYS=state.days,KDAYS={};
-let ui={metric:'avg',range:'all',game:'krillion'};
+/* the game's Standings button opens with ?game=krillst0ne so that tab shows first (it updates itself) */
+let ui={metric:'avg',range:'all',game:new URLSearchParams(location.search).get('game')==='krillst0ne'?'krillst0ne':'krillion'};
 try{Object.assign(ui,JSON.parse(sessionStorage.getItem('krillion-ui2')||'{}'))}catch(e){}
 const keepUi=()=>{try{sessionStorage.setItem('krillion-ui2',JSON.stringify(ui))}catch(e){}};
 let artifact=null, parsed=[], owner=false;

@@ -283,7 +283,7 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
     <div id="tfoot">
     <div class="sub" id="sub">ONE DIVE PER DAY</div>
     <div id="homeCt" aria-live="polite"></div>
-    <div class="links"><a class="clubonly" id="standL" href="https://jaystone9.github.io/krillion-club/" target="_blank" rel="noopener">CLUB STANDINGS ↗</a><a href="https://krillion.io" target="_blank" rel="noopener">THE REAL KRILLION ↗</a><button type="button" id="pastOpen" style="background:none;border:0;padding:0;font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--glow);text-decoration:underline">PAST DIVES</button><button type="button" id="repBack" class="reponly" style="background:none;border:0;padding:0;font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--glow);text-decoration:underline">← BACK TO TODAY</button></div>
+    <div class="links"><a class="clubonly" id="standL" href="https://jaystone9.github.io/krillion-club/?game=krillst0ne" target="_blank" rel="noopener">CLUB STANDINGS ↗</a><a href="https://krillion.io" target="_blank" rel="noopener">THE REAL KRILLION ↗</a><button type="button" id="pastOpen" style="background:none;border:0;padding:0;font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--glow);text-decoration:underline">PAST DIVES</button><button type="button" id="repBack" class="reponly" style="background:none;border:0;padding:0;font-family:var(--display);font-size:10px;letter-spacing:.14em;color:var(--glow);text-decoration:underline">← BACK TO TODAY</button></div>
     </div>
   </div>
 
@@ -345,7 +345,7 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
     </div>
     <button class="row vio2 clubonly" id="guestLink" type="button"><span><span class="lbl">INVITE A GUEST</span><small>Copies a link anyone can play</small></span></button>
     <p class="sec" style="color:var(--drift)">ELSEWHERE</p>
-    <div class="exts"><a class="ext clubonly" id="standA" href="https://jaystone9.github.io/krillion-club/" target="_blank" rel="noopener">STANDINGS ↗</a><a class="ext" id="realK" href="https://krillion.io" target="_blank" rel="noopener">REAL KRILLION ↗</a></div>
+    <div class="exts"><a class="ext clubonly" id="standA" href="https://jaystone9.github.io/krillion-club/?game=krillst0ne" target="_blank" rel="noopener">STANDINGS ↗</a><a class="ext" id="realK" href="https://krillion.io" target="_blank" rel="noopener">REAL KRILLION ↗</a></div>
     <button class="fold" id="chFold" type="button" aria-expanded="false"><span>⚑ CHALLENGE AN ANSWER</span><span id="chArr">▸</span></button>
     <div id="chBox" style="display:none;margin-top:10px">
     <p class="fine" style="margin-top:0">Think an answer should have counted, or landed in the wrong tier? Pick the prompt, tap one of your answers (or type it) and send it to the question desk.</p>
@@ -426,7 +426,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796347027";
+const BUILD="1796347311";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -453,7 +453,7 @@ const G=GN[GRP||"club"],RO=GRP?(ROST[GRP]||[]):[],CG=(GRP&&GN[GRP]&&GN[GRP].cg)|
 /* in a guest-made group there is no name list: each player types their name once */
 if(CG){const i=document.createElement("input");i.id="who";i.maxLength=20;i.autocomplete="off";i.placeholder="type your name";i.style.cssText="display:block;width:100%;margin-top:6px;padding:10px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font:inherit;font-size:16px";$("who").replaceWith(i)}
 else $("who").innerHTML='<option value="">pick your name</option>'+RO.map(n=>"<option>"+n+"</option>").join("");
-$("boardH").textContent=G.board;$("standA").href=G.stand;$("standL").href=G.stand;$("standL").textContent=G.standS;if(!G.stand){$("standA").style.display="none";$("standL").style.display="none"}
+$("boardH").textContent=G.board;$("standA").href=G.stand&&G.stand+"?game=krillst0ne";$("standL").href=G.stand&&G.stand+"?game=krillst0ne";$("standL").textContent=G.standS;if(!G.stand){$("standA").style.display="none";$("standL").style.display="none"}
 const cv=$("sea"),cx=cv.getContext("2d");
 let W=0,H=0,DPR=1;
 /* PIX draws the sea at one third size and scales it up with hard edges (set it to false to go back to smooth, full-resolution drawing) */
