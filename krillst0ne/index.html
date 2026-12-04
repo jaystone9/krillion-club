@@ -356,6 +356,7 @@ tr.on td{animation:onRow 1.1s 1.3s backwards}
     <button class="btn alt" id="chSend" type="button" style="margin-top:10px">SEND CHALLENGE</button>
     <p class="fine" id="chFine"></p>
     <div id="chSent" class="fine" style="color:var(--glow)"></div>
+    <div id="chAll" style="margin-top:14px"></div>
     </div>
     <button class="fold" id="fbFold" type="button" aria-expanded="false"><span>SEND A NOTE TO THE QUESTION DESK</span><span id="fbArr">▸</span></button>
     <div id="fbBox" style="display:none">
@@ -426,7 +427,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796414037";
+const BUILD="1796414691";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -749,7 +750,7 @@ function finish(){droneStop();S.phase="end";S.gatesHold=null;show("res",false);s
 }
 function shareText(){const w=GUEST?"":$("who").value;return(w?w+"\n":"")+"krillst0ne "+NUM.replace(/#0*/,"#")+(REP?" (replay)":"")+" 🦐\n"+S.score+"\n\n"+S.res.map(r=>r.pts===100?"🌟":TIERS[r.pts].e).join("")}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function buildEnd(){
+function buildEnd(){setTimeout(()=>{try{loadChAll()}catch(e){}},300);
   $("eScore").innerHTML="<i id=\"eN\">"+(RM?fmt(S.score):"0")+"</i><span>-"+fmt(S.score*10)+"m</span>";setTimeout(()=>tween($("eN"),0,S.score,Math.min(1500,500+S.score*2.2),fmt,true),350);
   const b=BEAR.find(x=>S.score>=x[0]&&S.score<=x[1])||BEAR[0];$("eBear").textContent=b[2];
   $("eRow").textContent=S.res.map(r=>(TIERS[r.pts]||TIERS[0]).e).join("");
@@ -915,7 +916,23 @@ async function verdicts(){let nm="";try{nm=localStorage.getItem("krillst0ne-name
 /* league desk (Dec 4, Jay): everyone in a challenger's groups hears about the challenge and its verdict. The review fills krillst0ne_verdicts.grps (club/fam/hrs, and "g:"+16 hex of sha256("krillst0ne-vg:"+id) for guest-made groups) with a database trigger.
    Spoiler rule: only dives this device has finished, or dives whose day is over. Your own challenges are left to the banner above. Seen ids share krillst0ne-vseen. */
 async function vgKey(id){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("krillst0ne-vg:"+id));return "g:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16)}
-async function leagueDesk(){const lab={};for(const g of MINE)if(!g.startsWith("cg:"))lab[g]=GSHORT[g];for(const c of CGS){try{lab[await vgKey(c.id)]=String(c.name).toUpperCase()}catch(e){}}
+async function myLabs(){const lab={};for(const g of MINE)if(!g.startsWith("cg:"))lab[g]=GSHORT[g];for(const c of CGS){try{lab[await vgKey(c.id)]=String(c.name).toUpperCase()}catch(e){}}return lab}
+/* every challenge on the dive being viewed, from this device and from players in its groups, with where each one stands (Jay, Dec 4). Lives in the challenge panel; the fold label shows the count. */
+async function loadChAll(){const el=$("chAll");if(!el||!S.res||S.res.length<7)return;const lab=await myLabs();
+  let v=[];try{v=await (await fetch(SBASE+"rpc/krillst0ne_dive_challenges",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json"},body:JSON.stringify({p_dive:DIVE_N,p_keys:Object.keys(lab),p_cid:CID||""})})).json()}catch(e){el.innerHTML="<small style=\"color:var(--drift)\">Couldn't load this dive's challenges.</small>";return}
+  if(!Array.isArray(v))v=[];
+  const pend=v.filter(x=>x.status==="pending").length;
+  $("chFold").firstElementChild.textContent="⚑ CHALLENGES"+(v.length?" · "+v.length+" ON THIS DIVE"+(pend?" · "+pend+" WAITING":""):" · CHALLENGE AN ANSWER");
+  const hd="<div style=\"display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px\"><small style=\"font-family:var(--display);letter-spacing:.12em;color:var(--amber)\">ALL CHALLENGES · DIVE #"+DIVE_N+"</small><button type=\"button\" id=\"chAllR\" style=\"background:none;border:0;color:var(--drift);font:inherit;font-size:12px;padding:4px\">↻ REFRESH</button></div>";
+  if(!v.length){el.innerHTML=hd+"<small style=\"color:var(--drift)\">No challenges on this dive yet from your groups.</small>";$("chAllR").onclick=loadChAll;return}
+  el.innerHTML=hd+v.map(x=>{const who=x.mine?"You":esc(x.player||"?"),ans=esc(x.v_answer||x.answer||"an answer");
+    const st=x.status==="accepted"?"<span style=\"color:var(--glow)\">✓ accepted</span>"+(x.pts!=null?" · "+x.pts+" pts":"")+(x.old_score!=null&&x.new_score!=null?" · "+x.old_score+" → "+x.new_score:"")+(x.reason?" · "+esc(x.reason):"")
+      :x.status==="declined"?"<span style=\"color:var(--drift)\">✗ not accepted</span>"+(x.reason?" · "+esc(x.reason):"")
+      :"<span style=\"color:var(--amber)\">⏳ waiting on the desk</span>";
+    return "<div style=\"padding:8px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45\"><small style=\"color:var(--drift)\">PROMPT "+x.prompt+"</small><br><b>"+who+"</b> · "+(x.kind==="tier"?"tier of ":"")+"<b>"+ans+"</b>"+(x.why?" <span style=\"color:var(--drift)\">(\u201c"+esc(x.why)+"\u201d)</span>":"")+"<br>"+st+"</div>"}).join("")
+    +"<small style=\"color:var(--drift)\">The desk checks challenges at about 9 am, 1 pm and 6:30 pm Pacific.</small>";
+  $("chAllR").onclick=loadChAll}
+async function leagueDesk(){const lab=await myLabs();
   const keys=Object.keys(lab);if(!keys.length)return;
   let nm="";try{nm=localStorage.getItem("krillst0ne-name")||""}catch(e){}if(nm==="__guest")nm="";
   let seen=[];try{seen=JSON.parse(localStorage.getItem("krillst0ne-vseen")||"[]")}catch(e){}
@@ -941,8 +958,8 @@ async function leagueDesk(){const lab={};for(const g of MINE)if(!g.startsWith("c
     +"<div style=\"text-align:right;margin-top:4px\"><button type=\"button\" id=\"lOk\" style=\"padding:7px 12px;background:none;border:1px solid var(--amber);color:var(--amber);font:inherit\">GOT IT</button></div>";
   document.body.appendChild(b);
   $("lOk").onclick=()=>{let s2=[];try{s2=JSON.parse(localStorage.getItem("krillst0ne-vseen")||"[]")}catch(e){}try{localStorage.setItem("krillst0ne-vseen",JSON.stringify(s2.concat(v.map(x=>x.id)).slice(-200)));localStorage.setItem("krillst0ne-pseen",JSON.stringify(pseen.concat(pv.map(x=>x.id)).slice(-200)))}catch(e){}b.remove()}}
-setTimeout(async()=>{try{await verdicts()}catch(e){}try{await leagueDesk()}catch(e){}},1200);
-$("chFold").onclick=()=>{const o=$("chBox").style.display==="none";$("chBox").style.display=o?"":"none";$("chArr").textContent=o?"▾":"▸";$("chFold").setAttribute("aria-expanded",o);if(o)chFill()};
+setTimeout(async()=>{try{loadChAll()}catch(e){}try{await verdicts()}catch(e){}try{await leagueDesk()}catch(e){}},1200);
+$("chFold").onclick=()=>{const o=$("chBox").style.display==="none";$("chBox").style.display=o?"":"none";$("chArr").textContent=o?"▾":"▸";$("chFold").setAttribute("aria-expanded",o);if(o){chFill();loadChAll()}};
 $("chQ").onchange=()=>{$("chA").value="";chFill()};
 $("chSend").onclick=async()=>{const p=+$("chQ").value||0,a=$("chA").value.trim().slice(0,80),why=$("chWhy").value.trim().slice(0,200);if(!a){$("chA").focus();return}
   const r=S.res[p]||{},tier=r.pts>0&&r.name&&a.toLowerCase()===String(r.name).toLowerCase();
@@ -951,7 +968,7 @@ $("chSend").onclick=async()=>{const p=+$("chQ").value||0,a=$("chA").value.trim()
   const b=$("chSend");b.disabled=true;b.textContent="SENDING…";
   try{const res=await fetch(SBASE+"krillst0ne_notes",{method:"POST",headers:{apikey:SBK,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({dive:DIVE_N,player:who,note})});if(!res.ok)throw 0;
     const l=chList();l.push({p,a});try{localStorage.setItem(chKey(),JSON.stringify(l))}catch(e){}
-    $("chA").value="";$("chWhy").value="";b.textContent="SENT ✓ SEND ANOTHER";chFill()}
+    $("chA").value="";$("chWhy").value="";b.textContent="SENT ✓ SEND ANOTHER";chFill();loadChAll()}
   catch(e){b.textContent="COULD NOT SEND. TRY AGAIN"}b.disabled=false};
 /* ---------- one dive per day, kept on this device ---------- */
 const KEY="krillst0ne-"+(GUEST?"guest-":"")+(REP?"replay-":"dive-")+DIVE_N,NKEY="krillst0ne-name";
