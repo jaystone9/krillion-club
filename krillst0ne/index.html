@@ -426,7 +426,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796347311";
+const BUILD="1796404432";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -906,7 +906,7 @@ async function verdicts(){let nm="";try{nm=localStorage.getItem("krillst0ne-name
   const b=document.createElement("div");b.id="vBan";b.setAttribute("role","status");
   b.style.cssText="position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;width:min(92vw,440px);box-sizing:border-box;padding:12px 14px;background:#0b1c26;border:1px solid var(--glow);color:var(--foam);font-size:13px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.5)";
   b.innerHTML="<div style=\"font-family:var(--display);font-size:11px;letter-spacing:.14em;color:var(--glow);margin-bottom:6px\">⚑ QUESTION DESK</div>"+v.map(x=>x.status==="accepted"
-    ?"<div style=\"margin-bottom:6px\">✓ <b>"+esc(x.answer||"Your answer")+"</b> now counts on dive #"+x.dive+", prompt "+x.prompt+(x.pts!=null?" for "+x.pts+" points":"")+(x.old_score!=null&&x.new_score!=null?". Your score: "+x.old_score+" → "+x.new_score:"")+".</div>"
+    ?"<div style=\"margin-bottom:6px\">✓ <b>"+esc(x.answer||"Your answer")+"</b> "+(x.pts!=null?"now counts on dive #"+x.dive+", prompt "+x.prompt+" for "+x.pts+" points":"is now accepted on dive #"+x.dive+", prompt "+x.prompt)+(x.old_score!=null&&x.new_score!=null?". Your score: "+x.old_score+" → "+x.new_score:"")+"."+(x.reason?" "+esc(x.reason):"")+"</div>"
     :"<div style=\"margin-bottom:6px;color:var(--drift)\">✗ <b>"+esc(x.answer||"Your challenge")+"</b> on dive #"+x.dive+", prompt "+x.prompt+" wasn't accepted"+(x.reason?": "+esc(x.reason):"")+".</div>").join("")
     +"<div style=\"text-align:right;margin-top:4px\">"+(fixed?"<button type=\"button\" id=\"vUpd\" style=\"padding:7px 12px;margin-right:8px;background:var(--glow);border:0;color:#061016;font:inherit\">SHOW NEW SCORE</button>":"")+"<button type=\"button\" id=\"vOk\" style=\"padding:7px 12px;background:none;border:1px solid var(--glow);color:var(--glow);font:inherit\">GOT IT</button></div>";
   document.body.appendChild(b);
