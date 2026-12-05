@@ -23,12 +23,12 @@ const pvCache={};
 async function pv1(t){const now=new Date();const end=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),0));const st=new Date(Date.UTC(end.getUTCFullYear()-1,end.getUTCMonth()+1,1));
   const f=d=>d.toISOString().slice(0,10).replace(/-/g,'');
   const u='https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/'+encodeURIComponent(t.replace(/ /g,'_'))+'/monthly/'+f(st)+'/'+f(end);
-  for(let k=0;k<3;k++){try{const r=await fetch(u);if(r.status===404)return 0;if(!r.ok)throw r.status;const v=(await r.json()).items.map(x=>x.views);while(v.length<12)v.unshift(0);v.sort((a,b)=>a-b);return Math.round((v[5]+v[6])/2)}catch(e){await sleep(1500*(k+1))}}return 0}
+  for(let k=0;k<6;k++){try{const r=await fetch(u,{headers:{'Api-User-Agent':'krillst0ne-builder (github.com/jaystone9)'}});if(r.status===404)return 0;if(!r.ok)throw r.status;const v=(await r.json()).items.map(x=>x.views);while(v.length<12)v.unshift(0);v.sort((a,b)=>a-b);return Math.round((v[5]+v[6])/2)}catch(e){await sleep(2000*(k+1))}}return null}
 async function pv(titles){titles=[...new Set(titles.filter(Boolean))];const need=titles.filter(t=>pvCache[t]===undefined);
-  for(let i=0;i<need.length;i+=12){await Promise.all(need.slice(i,i+12).map(async t=>{pvCache[t]=await pv1(t)}));await sleep(120)}
-  const o={};for(const t of titles)o[t]=pvCache[t];return o}
+  for(let i=0;i<need.length;i+=6){await Promise.all(need.slice(i,i+6).map(async t=>{const v=await pv1(t);if(v!==null)pvCache[t]=v}));await sleep(250)}
+  const o={};for(const t of titles)o[t]=pvCache[t];return o}// a title left undefined failed to load: it falls back to sitelinks only
 // rank score: mostly US pageviews, a little worldwide sitelinks (o.pvw = weight on pageviews, default .75)
-const score=(e,w)=>w*Math.log10((e.pv||0)+10)+(1-w)*1.6*Math.log10(e.links+1);
+const score=(e,w)=>e.pv==null?1.6*Math.log10(e.links+1):w*Math.log10(e.pv+10)+(1-w)*1.6*Math.log10(e.links+1);
 async function build(spec){
   const [q,g,where,o={}]=spec;const out={q,g,t:{},notes:o.note||{}};const info={q,n:0};
   let ents=[];// {name,al:[],links}
@@ -48,8 +48,8 @@ async function build(spec){
       ents.push({name,al,links:+b.links.value,title:b.title?b.title.value:null})}
   }
   if(o.rank==='pv'){const v=await pv(ents.map(e=>e.title));for(const e of ents)e.pv=e.title?v[e.title]:0;
-    const w=o.pvw!=null?o.pvw:.75;for(const e of ents)e.sc=score(e,w);ents.sort((a,b)=>b.sc-a.sc);
-    info.pv=ents.filter(e=>e.pv>0).length+'/'+ents.length+' with enwiki views'}
+    const w=o.pvw!=null?o.pvw:.6;for(const e of ents)e.sc=score(e,w);ents.sort((a,b)=>b.sc-a.sc);
+    info.pv=ents.filter(e=>e.pv>0).length+'/'+ents.length+' with enwiki views, '+ents.filter(e=>e.pv==null).length+' failed'}
   else ents.sort((a,b)=>b.links-a.links);
   const drops=(o.drop||[]).map(d=>d[0]==='/'?new RegExp(d.slice(1),'i'):norm(d));
   ents=ents.filter(e=>!drops.some(d=>d instanceof RegExp?d.test(e.name):d===norm(e.name)));
