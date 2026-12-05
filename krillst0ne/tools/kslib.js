@@ -17,16 +17,15 @@ async function ent(name){
   seen[name]=h.id+' ('+(h.label||'')+': '+(h.description||'').slice(0,50)+')';return h.id}
 async function fill(where){const names=[...new Set((where.match(/\[\[[^\]]+\]\]/g)||[]))];for(const n of names){const id=await ent(n.slice(2,-2));where=where.split(n).join('wd:'+id)}return where}
 function cap(s){return s?s[0].toUpperCase()+s.slice(1):s}
-// US-reader fame: English Wikipedia pageviews over the last 60 days, 50 titles per request. Returns {title: views}.
+// US-reader fame: median monthly English Wikipedia pageviews over the last 12 full months (median, so news spikes and
+// brand-new releases don't jump ahead of lasting classics). One REST call per title, 12 at a time. Returns {title: views}.
 const pvCache={};
+async function pv1(t){const now=new Date();const end=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),0));const st=new Date(Date.UTC(end.getUTCFullYear()-1,end.getUTCMonth()+1,1));
+  const f=d=>d.toISOString().slice(0,10).replace(/-/g,'');
+  const u='https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/'+encodeURIComponent(t.replace(/ /g,'_'))+'/monthly/'+f(st)+'/'+f(end);
+  for(let k=0;k<3;k++){try{const r=await fetch(u);if(r.status===404)return 0;if(!r.ok)throw r.status;const v=(await r.json()).items.map(x=>x.views);while(v.length<12)v.unshift(0);v.sort((a,b)=>a-b);return Math.round((v[5]+v[6])/2)}catch(e){await sleep(1500*(k+1))}}return 0}
 async function pv(titles){titles=[...new Set(titles.filter(Boolean))];const need=titles.filter(t=>pvCache[t]===undefined);
-  for(let i=0;i<need.length;i+=50){const batch=need.slice(i,i+50);let cont={};
-    for(let page=0;page<20;page++){let j;
-      for(let k=0;k<3;k++){try{j=await (await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=pageviews&pvipdays=60&redirects=1&titles='+encodeURIComponent(batch.join('|'))+Object.entries(cont).map(([a,b])=>'&'+a+'='+encodeURIComponent(b)).join(''))).json();break}catch(e){await sleep(2000*(k+1))}}
-      if(!j||!j.query)break;const back={};for(const r of (j.query.normalized||[]))back[r.to]=r.from;for(const r of (j.query.redirects||[]))back[r.to]=back[r.from]||r.from;
-      for(const p of (j.query.pages||[])){if(!p.pageviews)continue;const v=Object.values(p.pageviews).reduce((a,b)=>a+(b||0),0);pvCache[back[p.title]||p.title]=v;pvCache[p.title]=v}
-      if(!j.continue)break;cont=j.continue;await sleep(100)}
-    for(const t of batch)if(pvCache[t]===undefined)pvCache[t]=0;await sleep(150)}
+  for(let i=0;i<need.length;i+=12){await Promise.all(need.slice(i,i+12).map(async t=>{pvCache[t]=await pv1(t)}));await sleep(120)}
   const o={};for(const t of titles)o[t]=pvCache[t];return o}
 // rank score: mostly US pageviews, a little worldwide sitelinks (o.pvw = weight on pageviews, default .75)
 const score=(e,w)=>w*Math.log10((e.pv||0)+10)+(1-w)*1.6*Math.log10(e.links+1);
