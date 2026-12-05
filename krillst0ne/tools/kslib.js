@@ -23,7 +23,7 @@ const pvCache={};
 async function pv1(t){const now=new Date();const end=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),0));const st=new Date(Date.UTC(end.getUTCFullYear()-1,end.getUTCMonth()+1,1));
   const f=d=>d.toISOString().slice(0,10).replace(/-/g,'');
   const u='https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/'+encodeURIComponent(t.replace(/ /g,'_'))+'/monthly/'+f(st)+'/'+f(end);
-  for(let k=0;k<6;k++){try{const r=await fetch(u,{headers:{'Api-User-Agent':'krillst0ne-builder (github.com/jaystone9)'}});if(r.status===404)return 0;if(!r.ok)throw r.status;const v=(await r.json()).items.map(x=>x.views);while(v.length<12)v.unshift(0);v.sort((a,b)=>a-b);return Math.round((v[5]+v[6])/2)}catch(e){await sleep(2000*(k+1))}}return null}
+  for(let k=0;k<4;k++){try{const r=await fetch(u);if(r.status===404)return 0;if(!r.ok)throw r.status;const v=(await r.json()).items.map(x=>x.views);while(v.length<12)v.unshift(0);v.sort((a,b)=>a-b);return Math.round((v[5]+v[6])/2)}catch(e){await sleep(2000*(k+1))}}return null}
 async function pv(titles){titles=[...new Set(titles.filter(Boolean))];const need=titles.filter(t=>pvCache[t]===undefined);
   for(let i=0;i<need.length;i+=6){await Promise.all(need.slice(i,i+6).map(async t=>{const v=await pv1(t);if(v!==null)pvCache[t]=v}));await sleep(250)}
   const o={};for(const t of titles)o[t]=pvCache[t];return o}// a title left undefined failed to load: it falls back to sitelinks only
