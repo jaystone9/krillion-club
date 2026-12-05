@@ -301,8 +301,8 @@ function lobby(){show("scLobby");$("lCode").textContent=CODE;const host=ST.host=
   $("lPlayers").innerHTML=ST.players.map(p=>`<div>${spr(p.animal,2)}<span>${esc(p.name)}${p.seat===ST.host?" · host":""}${p.seat===ME?" (you)":""}</span><span style="margin-left:auto;font-size:11px;color:#a99f8c">${esc(ANAMES[p.animal]||"")}</span></div>`).join("");
   $("lHost").style.display=host?"block":"none";$("lWait").style.display=host?"none":"block";
   $("oLives").innerHTML=[2,3,4,5].map(n=>`<button type="button" class="${ST.set.lives===n?"sel":""}" data-l="${n}">${n} ◆</button>`).join("");
-  $("oFuse").innerHTML=[["short","SNAPPY"],["normal","NORMAL"],["long","PATIENT"]].map(([k,l])=>`<button type="button" class="${ST.set.fuse===k?"sel":""}" data-f="${k}">${l}</button>`).join("");
-  $("fuseNote").textContent={short:"Hidden timer: 8 to 15 seconds a question.",normal:"Hidden timer: 10 to 30 seconds a question.",long:"Hidden timer: 20 to 45 seconds a question."}[ST.set.fuse]||"";
+  $("oFuse").innerHTML=[["short","SNAPPY"],["normal","NORMAL"]].map(([k,l])=>`<button type="button" class="${ST.set.fuse===k?"sel":""}" data-f="${k}">${l}</button>`).join("");
+  $("fuseNote").textContent={short:"Hidden timer: 8 to 15 seconds a question.",normal:"Hidden timer: 10 to 30 seconds a question."}[ST.set.fuse]||"";
   $("bStart").textContent=ST.players.length<2?"START (SOLO PRACTICE)":"START"}
 function over(){show("scOver");const w=ST.players.find(p=>p.seat===ST.winner);
   $("oTitle").textContent=w?(w.seat===ME?"YOU WIN!":esc(w.name)+" WINS"):"GAME OVER";$("oSprite").innerHTML=w?spr(w.animal,5):"";
