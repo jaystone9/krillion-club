@@ -20,10 +20,12 @@ function cap(s){return s?s[0].toUpperCase()+s.slice(1):s}
 // US-reader fame: English Wikipedia pageviews over the last 60 days, 50 titles per request. Returns {title: views}.
 const pvCache={};
 async function pv(titles){titles=[...new Set(titles.filter(Boolean))];const need=titles.filter(t=>pvCache[t]===undefined);
-  for(let i=0;i<need.length;i+=50){const batch=need.slice(i,i+50);let j;
-    for(let k=0;k<3;k++){try{j=await (await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=pageviews&pvipdays=60&redirects=1&titles='+encodeURIComponent(batch.join('|')))).json();break}catch(e){await sleep(2000*(k+1))}}
-    const back={};if(j&&j.query){for(const r of (j.query.normalized||[]))back[r.to]=r.from;for(const r of (j.query.redirects||[]))back[r.to]=back[r.from]||r.from;
-      for(const p of (j.query.pages||[])){const v=p.pageviews?Object.values(p.pageviews).reduce((a,b)=>a+(b||0),0):0;pvCache[back[p.title]||p.title]=v;pvCache[p.title]=v}}
+  for(let i=0;i<need.length;i+=50){const batch=need.slice(i,i+50);let cont={};
+    for(let page=0;page<20;page++){let j;
+      for(let k=0;k<3;k++){try{j=await (await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=pageviews&pvipdays=60&redirects=1&titles='+encodeURIComponent(batch.join('|'))+Object.entries(cont).map(([a,b])=>'&'+a+'='+encodeURIComponent(b)).join(''))).json();break}catch(e){await sleep(2000*(k+1))}}
+      if(!j||!j.query)break;const back={};for(const r of (j.query.normalized||[]))back[r.to]=r.from;for(const r of (j.query.redirects||[]))back[r.to]=back[r.from]||r.from;
+      for(const p of (j.query.pages||[])){if(!p.pageviews)continue;const v=Object.values(p.pageviews).reduce((a,b)=>a+(b||0),0);pvCache[back[p.title]||p.title]=v;pvCache[p.title]=v}
+      if(!j.continue)break;cont=j.continue;await sleep(100)}
     for(const t of batch)if(pvCache[t]===undefined)pvCache[t]=0;await sleep(150)}
   const o={};for(const t of titles)o[t]=pvCache[t];return o}
 // rank score: mostly US pageviews, a little worldwide sitelinks (o.pvw = weight on pageviews, default .75)
