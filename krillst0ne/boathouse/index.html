@@ -295,7 +295,7 @@ async function apply(s){const prev=ST;ST=s;ME=s.me;
     $("ans").value="";anger=0;stepVal=0}
   if(s.pop&&s.pop.at!==lastPopAt){const fresh=lastPopAt!==0||(s.now-s.pop.at<3000);lastPopAt=s.pop.at;if(fresh&&(s.phase==="pop"||s.phase==="over"))bark(s.pop)}
   if(s.lastpass&&s.lastpass.at!==lastPassAt){if(lastPassAt&&s.lastpass.seat!==ME){const tier=s.lastpass.tier;if(tier>=60)flash(tier>=85?"DEEP CUT!":"RARE!","#7fe3c4")}lastPassAt=s.lastpass.at;delete liveTyping[s.lastpass.seat]}
-  if(s.phase==="lobby")lobby();else if(s.phase==="over")over();else show(null);
+  if(s.phase==="lobby")lobby();else if(s.phase==="over"){if(!apply.overAt)apply.overAt=Date.now()+(s.pop&&s.now-s.pop.at<2500?2600:0);if(Date.now()>=apply.overAt)over();else{show(null);setTimeout(()=>{if(ST&&ST.phase==="over")over()},apply.overAt-Date.now())}}else{apply.overAt=0;show(null)}
   render()}
 function lobby(){show("scLobby");$("lCode").textContent=CODE;const host=ST.host===ME;
   $("lPlayers").innerHTML=ST.players.map(p=>`<div>${spr(p.animal,2)}<span>${esc(p.name)}${p.seat===ST.host?" · host":""}${p.seat===ME?" (you)":""}</span><span style="margin-left:auto;font-size:11px;color:#a99f8c">${esc(ANAMES[p.animal]||"")}</span></div>`).join("");
