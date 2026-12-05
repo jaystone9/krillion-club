@@ -32,6 +32,9 @@ button{font-family:Silkscreen,monospace;cursor:pointer}
 .q{flex:0 0 auto;margin:-26px 64px 0 12px;position:relative;z-index:4;padding:8px 11px;background:rgba(11,22,34,.92);border:2px solid #7fe3c4;min-height:44px}
 .kb .q{margin:4px 12px 0}
 .q .lb{font-size:10px;letter-spacing:1px;color:#7fe3c4;display:flex;justify-content:space-between}
+.skipb{font-family:Silkscreen,monospace;font-size:10px;letter-spacing:1px;padding:3px 7px;min-height:24px;background:transparent;color:#cfc3ad;border:1px solid rgba(243,234,216,.4);display:none}
+.skipb.on{display:inline-block}
+.skipb.mine{background:#ffd98f;color:#1a1330;border-color:#ffd98f}
 .q .tx{font-family:Silkscreen,monospace;font-size:15px;line-height:19px;margin-top:3px}
 /* deck */
 .deck{position:relative;flex:1 1 auto;min-height:0;background:repeating-linear-gradient(180deg,#6e4a33 0 22px,#5a3b29 22px 24px);overflow:hidden;margin-top:-10px}
@@ -134,7 +137,7 @@ button{font-family:Silkscreen,monospace;cursor:pointer}
     <div class="top"><span class="ttl">JAY'S BOATHOUSE</span><span class="rm" id="rmTag"></span></div>
     <div class="sign" aria-label="Jay's"><span>J</span><span>A</span><span>Y</span><span class="ap">'</span><span>S</span></div>
   </div>
-  <div class="q"><div class="lb"><span>QUESTION</span><span id="rnd"></span></div><div class="tx" id="qtx">…</div><div class="tbar"><i id="tbar"></i></div></div>
+  <div class="q"><div class="lb"><span>QUESTION · <span id="rnd"></span></span><button type="button" id="skipB" class="skipb">VOTE TO SKIP</button></div><div class="tx" id="qtx">…</div><div class="tbar"><i id="tbar"></i></div></div>
   <div class="deck" id="deck">
     <svg class="lights" viewBox="0 0 390 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q65 22 130 4 Q195 22 260 4 Q325 22 390 4" stroke="#2a1b13" stroke-width="1.5" fill="none"/><g fill="#ffd98f"><circle cx="22" cy="10" r="3"/><circle cx="48" cy="15" r="3"/><circle cx="82" cy="15" r="3"/><circle cx="108" cy="9" r="3"/><circle cx="152" cy="10" r="3"/><circle cx="178" cy="15" r="3"/><circle cx="212" cy="15" r="3"/><circle cx="238" cy="9" r="3"/><circle cx="282" cy="10" r="3"/><circle cx="308" cy="15" r="3"/><circle cx="342" cy="15" r="3"/><circle cx="368" cy="9" r="3"/></g></svg>
     <div id="cd"></div>
@@ -157,7 +160,7 @@ button{font-family:Silkscreen,monospace;cursor:pointer}
 
   <div class="screen on" id="scHome">
     <h1>JAY'S BOATHOUSE</h1>
-    <p>A krillst0ne party game on the boardwalk. Everyone gets a sea animal and the same question. On your turn, name an answer nobody has used yet before your clock runs out and the seal loses it. Run out of shells and you're out. Last one on the deck wins.</p>
+    <p>A krillst0ne party game on the boardwalk. Everyone gets a sea animal and the same question. On your turn, name an answer nobody has used yet before your clock runs out and the seal loses it. Run out of shells and you're out. Last one on the deck wins. Stuck on a question? If everyone votes to skip, you get a new one.</p>
     <h2>YOUR NAME</h2>
     <input id="nm" maxlength="20" placeholder="what the deck calls you" autocomplete="nickname">
     <button class="btn" id="bNew" type="button">START A GAME</button>
@@ -240,7 +243,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let TOK=LS.get("bh-tok");if(!TOK||TOK.length<16){TOK=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");LS.set("bh-tok",TOK)}
-let OFF=0;const SN=()=>Date.now()+OFF;let CODE=null,ST=null,ME=null,PID=null,polling=null,busy=false,chan=null,liveTyping={},lastVer=0,lastPopAt=0,lastPassAt=0;
+let OFF=0;const SN=()=>Date.now()+OFF;let lastSkipAt=0;let CODE=null,ST=null,ME=null,PID=null,polling=null,busy=false,chan=null,liveTyping={},lastVer=0,lastPopAt=0,lastPassAt=0;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function spr(i,s){const a=ANIMALS[i%ANIMALS.length];return `<svg aria-hidden="true" width="${a[0]*s}" height="${a[1]*s}" viewBox="0 0 ${a[0]} ${a[1]}" shape-rendering="crispEdges">${a[2]}</svg>`}
 async function rpc(fn,args){const r=await fetch(SURL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify(args)});const t=await r.text();if(!r.ok){let m="";try{m=JSON.parse(t).message}catch(e){}throw new Error(m||("HTTP "+r.status))}return t?JSON.parse(t):null}
@@ -259,7 +262,7 @@ function layout(n){const rows=Math.max(1,Math.ceil(n/2)),pos=[];const order=[];o
   for(let i=0;i<n;i++){const [side,row]=order[i];pos.push({side,row,rows,x:side==="L"?4:290,y:y0+row*gap})}return pos}
 
 function render(){if(!ST)return;const P=ST.players,n=P.length,L=layout(n),sc=n>6?2:3;
-  $("rmTag").textContent="ROOM "+CODE;$("rnd").textContent=ST.phase==="lobby"?"":"ROUND "+(ST.round||0);
+  $("rmTag").textContent="ROOM "+CODE;$("rnd").textContent=ST.phase==="lobby"?"":"ROUND "+(ST.round||0);skipUI();
   $("qtx").textContent=ST.phase==="lobby"?"Waiting to start…":(ST.q||"");
   const html=P.map((p,i)=>{const pos=L[i];const up=ST.phase==="play"&&p.seat===ST.turn;const live=liveTyping[p.seat];
     let bub="",cls="";if(up&&live&&Date.now()-live.at<4000){bub=esc(live.text)+"▍";cls="live"}else if(up){bub="…";cls="live"}else if(p.last&&ST.phase!=="lobby"){bub="✓ "+esc(p.last);cls="last"}
@@ -320,9 +323,14 @@ async function apply(s){const prev=ST;ST=s;ME=s.me;OFF=s.now-Date.now();
   if(s.pid&&s.pid!==PID){PID=s.pid;try{const d=await rpc("bh_prompt",{p_code:CODE});const D=JSON.parse(decodeURIComponent(escape(atob(d.split("").reverse().join("")))));setDay([D]);let seen=[];try{seen=JSON.parse(LS.get("bh-seen")||"[]")}catch(e){}if(!seen.includes(PID)){seen.push(PID);LS.set("bh-seen",JSON.stringify(seen.slice(-500)))}}catch(e){DAY=null}
     $("ans").value="";anger=0;stepVal=0}
   if(s.pop&&s.pop.at!==lastPopAt){const fresh=lastPopAt!==0||(s.now-s.pop.at<3000);lastPopAt=s.pop.at;if(fresh&&(s.phase==="pop"||s.phase==="over"))bark(s.pop)}
+  if(s.skipped&&s.skipped.at!==lastSkipAt){if(lastSkipAt)flash("QUESTION SKIPPED","#ffd98f");lastSkipAt=s.skipped.at}
   if(s.lastpass&&s.lastpass.at!==lastPassAt){if(lastPassAt&&s.lastpass.seat!==ME){const tier=s.lastpass.tier;if(tier>=60)flash(tier>=85?"DEEP CUT!":"RARE!","#7fe3c4")}lastPassAt=s.lastpass.at;delete liveTyping[s.lastpass.seat];hopAt=performance.now();anger=0}
   if(s.phase==="lobby")lobby();else if(s.phase==="over"){if(!apply.overAt)apply.overAt=Date.now()+(s.pop&&s.now-s.pop.at<2500?2600:0);if(Date.now()>=apply.overAt)over();else{show(null);setTimeout(()=>{if(ST&&ST.phase==="over")over()},apply.overAt-Date.now())}}else{apply.overAt=0;show(null)}
   render()}
+function skipUI(){const b=$("skipB");const act=ST.players.filter(p=>!p.out&&!p.wait);const meP=ST.players.find(p=>p.seat===ME);const can=ST.phase==="play"&&meP&&!meP.out&&!meP.wait&&act.length>0;
+  b.classList.toggle("on",!!can);if(!can)return;const v=(ST.skip||[]).filter(s=>act.some(p=>p.seat===s));const mine=v.includes(ME);
+  b.classList.toggle("mine",mine);b.textContent=v.length?("SKIP "+v.length+"/"+act.length+(mine?" ✓":" · AGREE?")):"VOTE TO SKIP"}
+$("skipB").addEventListener("click",async()=>{if(!CODE)return;try{await rpc("bh_skip",{p_code:CODE,p_tok:TOK});poll()}catch(e){}});
 function lobby(){show("scLobby");$("lCode").textContent=CODE;const host=ST.host===ME;
   $("lPlayers").innerHTML=ST.players.map(p=>`<div>${spr(p.animal,2)}<span>${esc(p.name)}${p.seat===ST.host?" · host":""}${p.seat===ME?" (you)":""}</span><span style="margin-left:auto;font-size:11px;color:#a99f8c">${esc(ANAMES[p.animal]||"")}</span></div>`).join("");
   $("lHost").style.display=host?"block":"none";$("lWait").style.display=host?"none":"block";
