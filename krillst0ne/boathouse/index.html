@@ -88,7 +88,10 @@ button{font-family:Silkscreen,monospace;cursor:pointer}
 .row{display:flex;gap:8px}
 #ans{flex:1;min-width:0;height:46px;padding:0 12px;font-family:'IBM Plex Mono',monospace;font-size:16px;background:#13222f;color:#f3ead8;border:2px solid #3a5566;border-radius:0;outline:none}
 #ans.mine{border-color:#ffd98f;box-shadow:0 0 0 2px rgba(255,217,143,.3)}
-#ans.bad{animation:shake .3s}
+#ans.bad{animation:shake .35s;border-color:#e0645c;background:#3a1c22;box-shadow:0 0 0 3px rgba(224,100,92,.35)}
+#live.no{border-left-color:#e0645c;background:rgba(224,100,92,.25)}
+#live.no .txt{color:#ff9a92!important}
+#live.no .who{color:#ff9a92}
 #go{height:46px;padding:0 16px;font-size:14px;background:#ffb36b;color:#1a1330;border:none}
 #go:disabled{opacity:.4}
 .hint{font-size:11px;color:#cfc3ad;min-height:15px;display:flex;justify-content:space-between;gap:8px}
@@ -247,6 +250,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let TOK=LS.get("bh-tok");if(!TOK||TOK.length<16){TOK=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");LS.set("bh-tok",TOK)}
+let NOPE=null;function nope(seat,msg){NOPE={seat,msg,at:Date.now()};render();setTimeout(render,1550)}
 let OFF=0;const SN=()=>Date.now()+OFF;let lastSkipAt=0;let CODE=null,ST=null,ME=null,PID=null,polling=null,busy=false,chan=null,liveTyping={},lastVer=0,lastPopAt=0,lastPassAt=0;
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function spr(i,s){const a=ANIMALS[i%ANIMALS.length];return `<svg aria-hidden="true" width="${a[0]*s}" height="${a[1]*s}" viewBox="0 0 ${a[0]} ${a[1]}" shape-rendering="crispEdges">${a[2]}</svg>`}
@@ -312,6 +316,7 @@ requestAnimationFrame(frame);
 function liveLine(){const L=$("live");if(!ST||ST.phase!=="play"){L.classList.remove("on");return}const p=ST.players.find(x=>x.seat===ST.turn);if(!p){L.classList.remove("on");return}L.classList.add("on");
   const mine=p.seat===ME;const k=p.seat+"|"+p.animal;if(L.dataset.k!==k){L.dataset.k=k;$("liveSpr").innerHTML=spr(p.animal,2)}
   $("liveWho").textContent=mine?"YOU":p.name.toUpperCase();
+  if(NOPE&&NOPE.seat===p.seat&&Date.now()-NOPE.at<1500){L.classList.add("no");$("liveTxt").textContent=NOPE.msg;return}L.classList.remove("no");
   const lt=liveTyping[p.seat];const txt=mine?$("ans").value:(lt&&Date.now()-lt.at<4000?lt.text:"");$("liveTxt").textContent=(txt||(mine?"your turn…":"thinking…"))+(txt?"▍":"");$("liveTxt").style.color=txt?"#f3ead8":"#a99f8c"}
 function puff(){const d=document.createElement("div");d.className="steam";d.style.left=(170+Math.random()*60)+"px";d.style.top=(120+Math.random()*20)+"px";$("fx").appendChild(d);setTimeout(()=>d.remove(),1100)}
 function bark(pop){const fx=$("fx");fx.insertAdjacentHTML("beforeend",'<div class="ring"></div><div class="arf">ARF!</div>');
@@ -352,18 +357,19 @@ async function enter(code){CODE=code.toUpperCase();LS.set("bh-room",CODE);histor
   connect();clearInterval(polling);polling=setInterval(poll,700);await poll()}
 function leave(msg){clearInterval(polling);CODE=null;ST=null;LS.del("bh-room");if(chan){try{chan.unsubscribe()}catch(e){}chan=null}history.replaceState(null,"",location.pathname);show("scHome");$("hErr").textContent=msg||""}
 function connect(){if(!window.supabase)return;try{if(!connect.cl)connect.cl=supabase.createClient(SURL,SBK,{auth:{persistSession:false}});if(chan)chan.unsubscribe();
-  chan=connect.cl.channel("bh-"+CODE,{config:{broadcast:{self:false}}});chan.on("broadcast",{event:"t"},({payload})=>{liveTyping[payload.s]={text:String(payload.x||"").slice(0,40),at:Date.now()};render()}).subscribe()}catch(e){chan=null}}
+  chan=connect.cl.channel("bh-"+CODE,{config:{broadcast:{self:false}}});chan.on("broadcast",{event:"no"},({payload})=>{delete liveTyping[payload.s];nope(payload.s,"✗ "+String(payload.x||"").slice(0,30))});chan.on("broadcast",{event:"t"},({payload})=>{liveTyping[payload.s]={text:String(payload.x||"").slice(0,40),at:Date.now()};render()}).subscribe()}catch(e){chan=null}}
 let tyT=0;$("ans").addEventListener("input",()=>{const now=Date.now();if(!chan||!ST||ST.turn!==ME)return;if(now-tyT<90){clearTimeout(tyT.h);tyT.h=setTimeout(sendTy,90);return}sendTy()});
 function sendTy(){tyT=Date.now();try{chan.send({type:"broadcast",event:"t",payload:{s:ME,x:$("ans").value}})}catch(e){}}
 
 async function submit(){if(!ST||ST.phase!=="play"||ST.turn!==ME)return;const a=$("ans"),raw=a.value.trim();if(!raw)return;
-  const bad=m=>{$("hint").textContent=m;a.classList.remove("bad");void a.offsetWidth;a.classList.add("bad")};
+  const bad=(m,big)=>{$("hint").textContent=m;a.classList.remove("bad");void a.offsetWidth;a.classList.add("bad");clearTimeout(bad.t);bad.t=setTimeout(()=>a.classList.remove("bad"),900);
+    if(big){a.value="";sendTy();nope(ME,big);try{chan&&chan.send({type:"broadcast",event:"no",payload:{s:ME,x:raw}})}catch(e){}}};
   if(!DAY){bad("Still loading the question…");return}
-  const m=findAnswer(0,raw);if(!m){bad("Not on the list. Try another.");return}
-  if((ST.used||[]).some(u=>norm(u)===norm(m.name))){bad(m.name+" was already used.");return}
+  const m=findAnswer(0,raw);if(!m){bad("“"+raw+"” isn't on the list. Try another.","✗ NOT ON THE LIST");return}
+  if((ST.used||[]).some(u=>norm(u)===norm(m.name))){bad(m.name+" was already used. Try another.","✗ ALREADY USED");return}
   $("go").disabled=true;try{const r=await rpc("bh_pass",{p_code:CODE,p_tok:TOK,p_name:m.name,p_tier:m.pts});
     if(r&&r.ok){a.value="";sendTy();$("hint").textContent=(m.fuzzy&&norm(m.name)!==norm(raw)?raw+" → ":"")+m.name+(m.pts>=85?" · deep cut!":m.pts>=60?" · rare!":"");if(m.pts>=60)flash(m.pts>=85?"DEEP CUT!":"RARE!","#7fe3c4");poll()}
-    else bad(r&&r.why==="early"?"Not yet!":r&&r.why==="used"?m.name+" was already used.":r&&r.why==="late"?"Too late!":"Not your turn.")}catch(e){bad("Connection hiccup. Try again.")}finally{render()}}
+    else if(r&&r.why==="used")bad(m.name+" was already used. Try another.","✗ ALREADY USED");else bad(r&&r.why==="early"?"Not yet!":r&&r.why==="late"?"Too late!":"Not your turn.")}catch(e){bad("Connection hiccup. Try again.")}finally{render()}}
 $("go").addEventListener("click",submit);$("ans").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submit()}});
 
 $("nm").value=myName();
