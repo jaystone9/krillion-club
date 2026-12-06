@@ -22,6 +22,9 @@ button{font-family:Silkscreen,monospace;cursor:pointer}
 .top{position:absolute;left:12px;right:62px;top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:3}
 .top .ttl{font-family:Silkscreen,monospace;font-size:13px;letter-spacing:1px;white-space:nowrap}
 .top .rm{font-size:11px;padding:3px 7px;border:1px solid rgba(243,234,216,.5);white-space:nowrap}
+.top .quit{font:inherit;font-size:11px;padding:3px 7px;margin-left:6px;background:rgba(20,16,28,.55);color:#f3ead8;border:1px solid rgba(243,234,216,.5);cursor:pointer;white-space:nowrap}
+.top .quit.arm{background:#a8524c;border-color:#a8524c}
+.lcount{font-size:12px;color:#a99f8c;margin:2px 0 4px}
 .sign{position:absolute;right:14px;top:22px;width:40px;padding:8px 0 10px;background:#1a1330;border:3px solid #3b2b5c;display:flex;flex-direction:column;align-items:center;box-shadow:0 0 22px rgba(255,140,90,.35);z-index:2;transition:top .25s}
 .sign span{font-family:Silkscreen,monospace;font-weight:700;font-size:20px;line-height:22px;color:#ffb36b;text-shadow:0 0 6px #ff8a4c,0 0 14px #ff6a3a}
 .sign span.ap{color:#7fe3c4;text-shadow:0 0 6px #4fd1a8;font-size:18px;line-height:12px}
@@ -134,7 +137,7 @@ button{font-family:Silkscreen,monospace;cursor:pointer}
       <g stroke="#e8d7c6" stroke-width="1.2" opacity=".75"><line x1="22" y1="70" x2="22" y2="100"/><line x1="34" y1="60" x2="34" y2="100"/><line x1="48" y1="76" x2="48" y2="100"/><line x1="60" y1="66" x2="60" y2="100"/><line x1="76" y1="78" x2="76" y2="100"/></g>
       <rect x="226" y="103" width="48" height="2" fill="#ffd98f"/>
     </svg>
-    <div class="top"><span class="ttl">JAY'S BOATHOUSE</span><span class="rm" id="rmTag"></span></div>
+    <div class="top"><span class="ttl">JAY'S BOATHOUSE</span><span><span class="rm" id="rmTag"></span><button class="quit" id="bQuit" type="button">QUIT</button></span></div>
     <div class="sign" aria-label="Jay's"><span>J</span><span>A</span><span>Y</span><span class="ap">'</span><span>S</span></div>
   </div>
   <div class="q"><div class="lb"><span>QUESTION · <span id="rnd"></span></span><button type="button" id="skipB" class="skipb">VOTE TO SKIP</button></div><div class="tx" id="qtx">…</div><div class="tbar"><i id="tbar"></i></div></div>
@@ -175,7 +178,8 @@ button{font-family:Silkscreen,monospace;cursor:pointer}
     <h2>ROOM CODE</h2>
     <div class="code" id="lCode"></div>
     <button class="btn alt" id="bCopy" type="button">COPY INVITE LINK</button>
-    <h2>ON THE DECK</h2>
+    <h2 id="lDeckH">ON THE DECK</h2>
+    <div class="lcount" id="lCount"></div>
     <div class="plist" id="lPlayers"></div>
     <div id="lHost">
       <h2>SHELLS EACH</h2>
@@ -319,7 +323,7 @@ function bark(pop){const fx=$("fx");fx.insertAdjacentHTML("beforeend",'<div clas
 function flash(txt,col){const d=document.createElement("div");d.className="flash";d.style.color=col;d.textContent=txt;$("deck").appendChild(d);setTimeout(()=>d.remove(),1500)}
 
 async function poll(){if(!CODE||busy)return;busy=true;try{const s=await rpc("bh_state",{p_code:CODE,p_tok:TOK});s._got=performance.now();apply(s)}catch(e){if(/noroom/.test(e.message)){leave("That room has closed.")}}finally{busy=false}}
-async function apply(s){const prev=ST;ST=s;ME=s.me;OFF=s.now-Date.now();
+async function apply(s){if(s.players)s.players=s.players.filter(p=>!p.left);const prev=ST;ST=s;ME=s.me;OFF=s.now-Date.now();
   if(s.pid&&s.pid!==PID){PID=s.pid;try{const d=await rpc("bh_prompt",{p_code:CODE});const D=JSON.parse(decodeURIComponent(escape(atob(d.split("").reverse().join("")))));setDay([D]);let seen=[];try{seen=JSON.parse(LS.get("bh-seen")||"[]")}catch(e){}if(!seen.includes(PID)){seen.push(PID);LS.set("bh-seen",JSON.stringify(seen.slice(-500)))}}catch(e){DAY=null}
     $("ans").value="";anger=0;stepVal=0}
   if(s.pop&&s.pop.at!==lastPopAt){const fresh=lastPopAt!==0||(s.now-s.pop.at<3000);lastPopAt=s.pop.at;if(fresh&&(s.phase==="pop"||s.phase==="over"))bark(s.pop)}
@@ -337,7 +341,9 @@ function lobby(){show("scLobby");$("lCode").textContent=CODE;const host=ST.host=
   $("oLives").innerHTML=[2,3,4,5].map(n=>`<button type="button" class="${ST.set.lives===n?"sel":""}" data-l="${n}">${n} ◆</button>`).join("");
   $("oFuse").innerHTML=[["short","SNAPPY · 8s"],["normal","NORMAL · 15s"]].map(([k,l])=>`<button type="button" class="${ST.set.fuse===k?"sel":""}" data-f="${k}">${l}</button>`).join("");
   $("fuseNote").textContent={short:"8 seconds a turn. Every good answer resets the clock for the next player.",normal:"15 seconds a turn. Every good answer resets the clock for the next player."}[ST.set.fuse]||"";
-  $("bStart").textContent=ST.players.length<2?"START (SOLO PRACTICE)":"START"}
+  const n=ST.players.length;$("lDeckH").textContent="ON THE DECK · "+n+" OF 6";$("lCount").textContent=n<2?"Nobody else here yet. Send the code or link; friends show up here as they join.":"Everyone listed here is in. Wait for anyone still coming before you start.";
+  if(!solo.armed)$("bStart").textContent=n<2?"START SOLO PRACTICE":"START WITH "+n+" PLAYERS"}
+const solo={armed:0};
 function over(){show("scOver");const w=ST.players.find(p=>p.seat===ST.winner);
   $("oTitle").textContent=w?(w.seat===ME?"YOU WIN!":esc(w.name)+" WINS"):"GAME OVER";$("oSprite").innerHTML=w?spr(w.animal,5):"";
   $("oSub").textContent=w?"Last one on the deck.":"The seal got everyone.";const host=ST.host===ME;$("bAgain").style.display=host?"block":"none";$("oWait").style.display=host?"none":"block"}
@@ -367,10 +373,13 @@ $("bJoin").addEventListener("click",async()=>{const n=needName();if(!n)return;co
   try{await rpc("bh_join",{p_code:c,p_name:n,p_tok:TOK});$("hErr").textContent="";await enter(c)}catch(e){$("hErr").textContent=/noroom/.test(e.message)?"No room with that code.":/full/.test(e.message)?"That room is full (6 max).":"Couldn't join. Check the code."}});
 $("oLives").addEventListener("click",e=>{const b=e.target.closest("button");if(b)rpc("bh_settings",{p_code:CODE,p_tok:TOK,p_lives:+b.dataset.l,p_fuse:ST.set.fuse}).then(poll).catch(()=>{})});
 $("oFuse").addEventListener("click",e=>{const b=e.target.closest("button");if(b)rpc("bh_settings",{p_code:CODE,p_tok:TOK,p_lives:ST.set.lives,p_fuse:b.dataset.f}).then(poll).catch(()=>{})});
-$("bStart").addEventListener("click",async()=>{let seen=[];try{seen=JSON.parse(LS.get("bh-seen")||"[]")}catch(e){}try{await rpc("bh_start",{p_code:CODE,p_tok:TOK,p_seen:seen});poll()}catch(e){$("lErr").textContent="Couldn't start. Try again."}});
+$("bStart").addEventListener("click",async()=>{if(ST&&ST.players.length<2&&!solo.armed){solo.armed=1;$("bStart").textContent="TAP AGAIN TO PLAY ALONE";setTimeout(()=>{solo.armed=0;if(ST&&ST.phase==="lobby")lobby()},3000);return}solo.armed=0;let seen=[];try{seen=JSON.parse(LS.get("bh-seen")||"[]")}catch(e){}try{await rpc("bh_start",{p_code:CODE,p_tok:TOK,p_seen:seen});poll()}catch(e){$("lErr").textContent="Couldn't start. Try again."}});
 $("bAgain").addEventListener("click",async()=>{try{await rpc("bh_lobby",{p_code:CODE,p_tok:TOK});poll()}catch(e){}});
 $("bCopy").addEventListener("click",async()=>{const u=location.origin+location.pathname+"?room="+CODE;try{if(navigator.share){await navigator.share({title:"Jay's Boathouse",text:"Join my game on the boardwalk · room "+CODE,url:u});return}}catch(e){}try{await navigator.clipboard.writeText(u);$("bCopy").textContent="LINK COPIED"}catch(e){prompt("Copy this link:",u)}setTimeout(()=>$("bCopy").textContent="COPY INVITE LINK",1800)});
-$("bLeave").addEventListener("click",()=>leave());$("bLeave2").addEventListener("click",()=>leave());
+async function quit(msg){const c=CODE;leave(msg);if(c)try{await rpc("bh_quit",{p_code:c,p_tok:TOK})}catch(e){}}
+$("bLeave").addEventListener("click",()=>quit());$("bLeave2").addEventListener("click",()=>quit());
+let quitT=0;$("bQuit").addEventListener("click",()=>{const b=$("bQuit");if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="TAP TO QUIT";clearTimeout(quitT);quitT=setTimeout(()=>{b.classList.remove("arm");b.textContent="QUIT"},3000);return}
+  clearTimeout(quitT);b.classList.remove("arm");b.textContent="QUIT";quit("You left the game.")});
 
 /* arrive: a ?room= link joins that room; otherwise rejoin the room this phone was last in */
 (async()=>{fitVV();const q=new URLSearchParams(location.search).get("room");const saved=LS.get("bh-room");const code=(q||saved||"").toUpperCase();
