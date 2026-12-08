@@ -432,7 +432,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796707594";
+const BUILD="1796707823";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -1833,6 +1833,17 @@ function drawCove(pan,a,T,hz,deckY){
   cx.restore()}
 function makeWord(){const c=document.createElement("canvas"),fs=Math.min(W*.36,160);c.width=Math.ceil(W);c.height=Math.ceil(fs*1.2);const g=c.getContext("2d");g.font="700 "+fs+"px "+FONT;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#fff";g.fillText("400",c.width/2,c.height/2);
   const d=g.getImageData(0,0,c.width,c.height).data,pts=[],st=Math.max(4,Math.round(fs/22));for(let y=0;y<c.height;y+=st)for(let x=0;x<c.width;x+=st)if(d[(y*c.width+x)*4+3]>128)pts.push({x,y:y-c.height/2});return pts}
+/* a gruff seal bark: a low sawtooth that jumps up and drops ("ARF"), through a throaty filter, with breath noise and a thump */
+function barkP(t){if(!OUT)return;try{const A=OUT.context,s=B+t,o=A.createOscillator(),o2=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();
+  o.type="sawtooth";o2.type="square";for(const[os,m]of[[o,1],[o2,.5]]){os.frequency.setValueAtTime(150*m,s);os.frequency.linearRampToValueAtTime(230*m,s+.05);os.frequency.exponentialRampToValueAtTime(95*m,s+.24)}
+  f.type="bandpass";f.frequency.setValueAtTime(700,s);f.frequency.exponentialRampToValueAtTime(380,s+.24);f.Q.value=1.6;
+  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.5,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+.28);
+  o.connect(f);o2.connect(f);f.connect(g).connect(OUT);o.start(s);o2.start(s);o.stop(s+.3);o2.stop(s+.3)}catch(e){}
+  noise(t,.16,.22,"bandpass",500,250);tone(85,t,.18,"sine",.45,45)}
+/* the spoken "four": the deepest male voice the device has, at the lowest pitch, short and clipped */
+let deepV=null;function pickDeep(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const pref=["Daniel","Aaron","Arthur","Gordon","Ralph","Bruce","Alex","Google UK English Male","Microsoft Guy","Microsoft David","Microsoft Mark","Fred"];for(const n of pref){const v=vs.find(v=>v.name.indexOf(n)===0);if(v)return v}return vs.find(v=>/male/i.test(v.name)&&!/female/i.test(v.name))||null}catch(e){return null}}
+try{speechSynthesis.onvoiceschanged=()=>{deepV=pickDeep()};deepV=pickDeep()}catch(e){}
+function sayFour(){if(!sndOn)return;try{const u=new SpeechSynthesisUtterance("Four!");if(!deepV)deepV=pickDeep();if(deepV)u.voice=deepV;u.pitch=0;u.rate=1.15;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function musicP(){
   [523,659,784,1047].forEach((f,i)=>tone(f,TLP.club+i*.09,.12,"square",.07));tone(1047,TLP.club+.38,.5,"triangle",.1);
   tone(160,TLP.tf,1.3,"sawtooth",.035,1400);for(let i=0;i<14;i++)tone(700+Math.random()*900,TLP.tf+.15+i*.08,.06,"sine",.05,1300);
@@ -1845,7 +1856,7 @@ function musicP(){
   for(let i=0;i<7;i++){const t=TLP.t3+.1+i*.12;tone(500,t,.08,"square",.05,700)}for(let i=0;i<10;i++)noise(TLP.t3+.9+i*.14,.05,.25,"highpass",3000);
   for(let i=0;i<5;i++){const t=TLP.fw+i*.15;tone(500,t,.55,"sine",.05,1900);noise(t+.6,.7,.35,"lowpass",900,120);for(let k=0;k<8;k++)noise(t+.7+k*.05+Math.random()*.05,.03,.12,"highpass",4000)}
   [523,659,784,1047].forEach((f,i)=>tone(f,TLP.word+i*.05,.6,"triangle",.06));
-  for(let i=0;i<4;i++){const t=TLP.chant+i*.55;tone(520,t,.16,"square",.09,300);noise(t,.12,.15,"bandpass",900);tone(130,t,.12,"sine",.3,70)}
+  for(let i=0;i<4;i++)barkP(TLP.chant+i*.55);
   [392,523,659,784,1047].forEach((f,i)=>tone(f,TLP.card+i*.1,i===4?.5:.12,"square",.055))}
 function frameP(now){
   if(!open)return;
@@ -1928,7 +1939,7 @@ function seal(name,score,dive,face,others,surfY){
   const need=PS.filter(q=>!q.plain&&q.name),go=()=>{if(!open)return;
     try{if(typeof AC!=="undefined"&&AC&&MG){if(AC.state==="suspended")AC.resume();if(!NZ){const n=AC.sampleRate;NZ=AC.createBuffer(1,n,n);const q=NZ.getChannelData(0);for(let i=0;i<n;i++)q[i]=Math.random()*2-1}OUT=AC.createGain();OUT.gain.value=.7;OUT.connect(MG);B=AC.currentTime+.03}}catch(e){OUT=null}
     t0=performance.now()+30;last=t0;if(OUT)musicP();
-    timers=[[TLP.chant,"Four! Four! Four! Four!",.8]].map(([tt,s,p])=>setTimeout(()=>sayQ(s,p),tt*1000+30));
+    timers=[0,1,2,3].map(i=>setTimeout(sayFour,(TLP.chant+i*.55)*1000+30));
     cancelAnimationFrame(raf);raf=requestAnimationFrame(frameP);ov.classList.add("on");ov.setAttribute("aria-hidden","false")};
   let j=0;const nx=()=>{if(j>=need.length){go();return}const q=need[j++];loadFace(q.name,()=>{q.face=faceC;nx()})};nx()}
 window.KS500={play,beach,squid,school,seal,eligible:(name,score)=>!!name&&(score>=500||score<150)};
