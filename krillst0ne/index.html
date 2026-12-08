@@ -432,7 +432,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796706111";
+const BUILD="1796706371";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -761,7 +761,7 @@ function buildEnd(){setTimeout(()=>{try{loadChAll()}catch(e){}},300);
   $("eRow").textContent=S.res.map(r=>(TIERS[r.pts]||TIERS[0]).e).join("");
   $("catch").innerHTML=S.res.map((r,i)=>{const d=DAY[r.round];let h="";for(const p of ORDER.slice().reverse()){const T=TIERS[p];if(!(d.t[p]||"").split(";").filter(Boolean).length)continue;h+="<h3 style=\"color:"+T.c+"\">"+T.e+" "+T.n+" · +"+p+" · "+(function(){const all=d.t[p].split(";").filter(Boolean).map(e=>e.split("|")[0]);let show=all.slice(0,150);if(r.pts===p&&!show.includes(r.name))show.unshift(r.name);return all.length+"</h3><p>"+show.map(n=>n===r.name&&r.pts===p?"<mark>"+esc(n)+" · YOU</mark>":esc(n)).join(", ")+(all.length>show.length?" <b>and "+(all.length-show.length).toLocaleString("en-US")+" more</b>":"")+"</p>"})();for(const n in d.notes){if(d.t[p].split(";").some(e=>e.split("|")[0]===n))h+="<i>"+esc(n)+": "+esc(d.notes[n])+"</i>"}}
     return"<details><summary><span>"+TIERS[r.pts].e+"</span><span><small>"+esc(r.q)+"</small><span>"+esc(r.name)+"</span></span><b>"+r.pts+"</b></summary><div class=\"al\">"+h+"</div></details>"}).join("");
-  $("shareOut").style.display="none";$("copy").textContent="COPY";$("shareBtn").textContent="SHARE";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500,sq=S.res.length===7&&S.res.every(r=>r.pts===60);b5.style.display=window.KS500&&(hi||S.score<150||sq)&&(GUEST||w)?"block":"none";b5.textContent=sq?"🦑 WATCH YOUR LAST SQUID STANDING":hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST||CG?"Jay":w;sq?KS500.squid(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):hi?KS500.play(w,S.score,DLBL,f,S.gold):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";crossPost($("who").value).then(loadBoard)}else postScore();showCurve();endExtras();homeExtras();try{chFill()}catch(e){}$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
+  $("shareOut").style.display="none";$("copy").textContent="COPY";$("shareBtn").textContent="SHARE";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500,sq=S.res.length===7&&S.res.every(r=>r.pts===60);b5.style.display=window.KS500&&(hi||S.score<150||sq)&&(GUEST||w)?"block":"none";b5.textContent=sq?"🦑 WATCH YOUR SQUIDDING OUT":hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST||CG?"Jay":w;sq?KS500.squid(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):hi?KS500.play(w,S.score,DLBL,f,S.gold):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";crossPost($("who").value).then(loadBoard)}else postScore();showCurve();endExtras();homeExtras();try{chFill()}catch(e){}$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
 function copyText(txt,btn,done,box){const fall=()=>{if(box){box.value=txt;box.style.display="block";box.focus();box.select()}(btn.querySelector(".lbl")||btn).textContent="SELECT AND COPY BELOW"};try{navigator.clipboard.writeText(txt).then(()=>{(btn.querySelector(".lbl")||btn).textContent=done},fall)}catch(e){fall()}}
 $("guestLink").onclick=()=>copyText("Try today's krillst0ne dive: https://jaystone9.github.io/krillion-club/krillst0ne/guest/",$("guestLink"),"LINK COPIED ✓",$("shareOut"));
 if(GUEST)$("tag").textContent="THE DAILY DIVE · GUEST";else $("tag").textContent=G.tag;
@@ -1437,11 +1437,11 @@ function beach(name,score,dive,face,surfY){
     cancelAnimationFrame(raf);raf=requestAnimationFrame(frameW);ov.classList.add("on");ov.setAttribute("aria-hidden","false")};
   if(face)loadFace(face,go);else go()}
 
-/* ---------- ALL SQUIDS: LAST SQUID STANDING. A dive where all seven answers are Rare (🦑, 420): the shrimp turns into a
+/* ---------- ALL SQUIDS: SQUIDDING OUT! A dive where all seven answers are Rare (🦑, 420): the shrimp turns into a
    squid with the player's face at the surface and dives to the seafloor, where the rest of their group lines up as squids
    (with their faces) for red light, green light. A giant octopus calls it with its back turned. Two red lights: anyone
    still moving goes poof in an ink cloud, so by the second one only the player is left. They cross the line and get
-   "LAST SQUID STANDING". Guests and guest-made groups get plain squids. Same hand-off, sound path and overlay as above.
+   "SQUIDDING OUT!". Guests and guest-made groups get plain squids. Same hand-off, sound path and overlay as above.
    No Squid Game imagery: the doll, the guards, the logo and the title are not used. ---------- */
 const QW=18,QH=36,QAX=9,QAY=18,QFX=9,QFY=21;
 const TLS={club:.6,tf:1.2,poof:2.5,dive:2.6,wipe:3.05,arena:3.45,title:3.7,g1:4.6,r1:6.4,g2:8.0,r2:9.4,g3:11.0,cross:11.8,win:12.0,card:13.4,cont:14.2};
@@ -1569,10 +1569,10 @@ function frameQ(now){
   if(T>=TLS.title&&T<TLS.g1+.2){cx.globalAlpha=cl((T-TLS.title)/.2)*cl((TLS.g1+.2-T)/.3);txt("RED LIGHT",W/2,H*.5-16,Math.min(40,W*.1),"#ff4a4a","center",1);txt("GREEN LIGHT",W/2,H*.5+22,Math.min(40,W*.1),"#5cff9a","center",1);cx.globalAlpha=1}
   const cue=(t,s,c)=>{if(T<t||T>t+1.4)return;const k=cl((T-t)/.15);cx.save();cx.globalAlpha=cl((t+1.4-T)/.3);cx.translate(W/2,34);cx.scale(1.4-.4*k,1.4-.4*k);txt(s,0,0,Math.min(34,W*.085),c,"center",1);cx.restore()};
   cue(TLS.g1,"GREEN LIGHT","#5cff9a");cue(TLS.r1,"RED LIGHT","#ff4a4a");cue(TLS.g2,"GREEN LIGHT","#5cff9a");cue(TLS.r2,"RED LIGHT","#ff4a4a");cue(TLS.g3,"GREEN LIGHT","#5cff9a");
-  if(T>=TLS.win){const k=cl((T-TLS.win)/.2),fs=Math.min(48,Math.max(26,W*.105)),s=1.5-.5*eo(k)+.03*Math.sin(T*8);cx.save();cx.globalAlpha=cl((T-TLS.win)/.15)*(1-cl((T-TLS.card-.6)/.4)*.0);cx.translate(W/2,H*.5);cx.scale(s,s);cx.rotate(-.04);txt("LAST SQUID",0,-fs*.6,fs,"#ffcf3a","center",1);txt("STANDING",0,fs*.6,fs,"#ffcf3a","center",1);cx.restore()}
+  if(T>=TLS.win){const k=cl((T-TLS.win)/.2),fs=Math.min(48,Math.max(26,W*.105)),s=1.5-.5*eo(k)+.03*Math.sin(T*8);cx.save();cx.globalAlpha=cl((T-TLS.win)/.15)*(1-cl((T-TLS.card-.6)/.4)*.0);cx.translate(W/2,H*.5);cx.scale(s,s);cx.rotate(-.04);txt("SQUIDDING",0,-fs*.6,fs,"#ffcf3a","center",1);txt("OUT!",0,fs*.6,fs,"#ffcf3a","center",1);cx.restore()}
   if(T>TLS.card){const a=cl((T-TLS.card)/.4),pw=Math.min(320,W-32),ph=96,px=(W-pw)/2,py=Math.min(H-ph-100,H*.64);cx.globalAlpha=a;
     cx.fillStyle="#000";cx.fillRect(px+5,py+5,pw,ph);cx.fillStyle="rgba(3,12,18,.92)";cx.fillRect(px,py,pw,ph);cx.strokeStyle="#ff9ab8";cx.lineWidth=2;cx.strokeRect(px+1,py+1,pw-2,ph-2);
-    if(NU){txt(NU,W/2,py+26,NU.length>9?24:30,"#ff9ab8");txt("LAST SQUID STANDING",W/2,py+56,15,"#e9f5f2")}else{txt("ALL SQUIDS",W/2,py+26,30,"#ff9ab8");txt("LAST SQUID STANDING",W/2,py+56,15,"#e9f5f2")}
+    if(NU){txt(NU,W/2,py+26,NU.length>9?24:30,"#ff9ab8");txt("SQUIDDING OUT!",W/2,py+56,15,"#e9f5f2")}else{txt("ALL SQUIDS",W/2,py+26,30,"#ff9ab8");txt("SQUIDDING OUT!",W/2,py+56,15,"#e9f5f2")}
     txt(SCORE+" · KRILLST0NE #"+DIVE,W/2,py+78,13,"#a9cdc7");cx.globalAlpha=1}
   raf=requestAnimationFrame(frameQ)}
 /* name: shown on screen (empty for guests); face: the player's photo name ("" = plain squids for everyone);
@@ -1595,7 +1595,7 @@ function squid(name,score,dive,face,others,surfY){
   const need=SQ.filter(q=>!q.plain&&q.name),go=()=>{if(!open)return;
     try{if(typeof AC!=="undefined"&&AC&&MG){if(AC.state==="suspended")AC.resume();if(!NZ){const n=AC.sampleRate;NZ=AC.createBuffer(1,n,n);const q=NZ.getChannelData(0);for(let i=0;i<n;i++)q[i]=Math.random()*2-1}OUT=AC.createGain();OUT.gain.value=.7;OUT.connect(MG);B=AC.currentTime+.03}}catch(e){OUT=null}
     t0=performance.now()+30;last=t0;if(OUT)musicQ();
-    timers=[[TLS.g1,"Green light!",1.1],[TLS.r1+.2,"Red light!",.6],[TLS.g2,"Green light!",1.1],[TLS.r2+.2,"Red light!",.6],[TLS.g3,"Green light!",1.1],[TLS.win,"Last squid standing!",1.2]].map(([t,s,p])=>setTimeout(()=>sayQ(s,p),t*1000+30));
+    timers=[[TLS.g1,"Green light!",1.1],[TLS.r1+.2,"Red light!",.6],[TLS.g2,"Green light!",1.1],[TLS.r2+.2,"Red light!",.6],[TLS.g3,"Green light!",1.1],[TLS.win,"Squidding out!",1.2]].map(([t,s,p])=>setTimeout(()=>sayQ(s,p),t*1000+30));
     cancelAnimationFrame(raf);raf=requestAnimationFrame(frameQ);ov.classList.add("on");ov.setAttribute("aria-hidden","false")};
   let j=0;const nx=()=>{if(j>=need.length){go();return}const q=need[j++];loadFace(q.name,()=>{q.face=faceC;q.gface=faceC?grayC(faceC):null;nx()})};nx()}
 window.KS500={play,beach,squid,eligible:(name,score)=>!!name&&(score>=500||score<150)};
