@@ -402,6 +402,9 @@ const REP=(()=>{const m=/replay(\d+)/i.exec(location.hash),n=m?+m[1]:0;if(n>=1&&
 const DIVE_N=REP||TODAY_N,DLBL=REP?REP+" REPLAY":DIVE_N;
 const dayLbl=n=>new Date(Date.parse(LAUNCH)+(n-1)*864e5).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});
 if(REP)document.documentElement.classList.add("replay");
+/* December: a Santa hat on the shrimp and Christmas things in the sea (Pacific time; #xmas forces it on, #noxmas off) */
+const XMAS=/noxmas/.test(location.hash)?false:/xmas/.test(location.hash)||new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",month:"numeric"}).format(new Date())==="12";
+const XDAY=+new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",day:"numeric"}).format(new Date());
 let DAY=null,INDEX=[];const NUM="#"+String(DIVE_N).padStart(3,"0");
 function norm(s){return s.toLowerCase().replace(/đ/g,"d").replace(/ø/g,"o").replace(/ł/g,"l").replace(/ß/g,"ss").replace(/æ/g,"ae").replace(/œ/g,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/['’.]/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/^(the|a|an) /,"")}
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const p=[];for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){let d=p[0];p[0]=i;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,d+(a[i-1]===b[j-1]?0:1));d=t}}return p[b.length]}
@@ -528,7 +531,7 @@ function goGold(){S.gold=true;S.goldAt=performance.now();S.shake=RM?0:14;
   /* three waves of sparks and three shock rings, so the moment lands harder than any other answer */
   const burst=(n,v0,v1)=>{for(let i=0;i<n;i++){const a=Math.random()*6.28,v=v0+Math.random()*v1;sparks.push({x:W*.5,y:H*.6,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:1+Math.random(),s:i%3===0})}};
   burst(70,60,240);if(!RM){setTimeout(()=>burst(46,120,300),260);setTimeout(()=>burst(46,40,200),560);[0,170,340].forEach((d,i)=>rings.push({x:W*.5,y:H*.6,t0:S.goldAt+d,T:900,R:150+i*50,w:6,c:"#ffcf3a"}))}
-  fanfare();if(navigator.vibrate)try{navigator.vibrate([30,40,30,40,90])}catch(_){}}
+  fanfare();if(XMAS)for(let i=0;i<10;i++)setTimeout(()=>{blip(2349+(i%2)*440,.09,"triangle",.05);blip(3136,.05,"sine",.03)},80+i*95);if(navigator.vibrate)try{navigator.vibrate([30,40,30,40,90])}catch(_){}}
 function rnd(i){const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x)}
 
 /* ---------- drawing ---------- */
@@ -560,10 +563,17 @@ const SP={
   snail:mkS([".wwww.....","wewwwwww.w","wwwwwwwwww",".wwwww...w"],{w:"#e6d5e0",e:"#22303a"}),
   chest:mkS([".bbbbbbb.","bgbbbbbgb","bbbbybbbb","ggggygggg","bbbbbbbbb","bgbbbbbgb","bbbbbbbbb"],{b:"#6b4a2a",g:"#c98a00",y:"#ffcf3a"}),
   anchor:mkS(["..ggg..","..g.g..","..ggg..","...g...","ggggggg","...g...","g..g..g","gg.g.gg",".ggggg."],{g:"#66787e"}),
+  gift:mkS(["...y.y...","....y....","rrrryrrrr","rrrryrrrr","yyyyyyyyy","rrrryrrrr","rrrryrrrr"],{r:"#c8303a",y:"#ffcf3a"}),
+  gift2:mkS(["..w...w..","...w.w...","ggggwgggg","ggggwgggg","wwwwwwwww","ggggwgggg","ggggwgggg"],{g:"#2f8a4a",w:"#f4f1ee"}),
+  cane:mkS(["..rwr.",".w...w","r....r","w.....","r.....","w.....","r.....","w.....","r....."],{r:"#e0303a",w:"#f4f1ee"}),
+  horse:mkS([".yy..",".yeyy","..yy.",".yyy.","yyy..","yyy..",".yyy.","..yy.","...y."],{y:"#ffb454",e:"#0b1c24"}),
+  sleigh:mkS([".........ggrg..","r........ggyg..","rr......gggggg.","rrrrrrrrrrrrrrr","rrrrrrrrrrrrrrr",".rrrrrrrrrrrrr.","y.............y",".yyyyyyyyyyyyyy"],{r:"#c8303a",g:"#3a8a4a",y:"#ffcf3a"}),
   bones:mkS(["..www......",".wewww.w.w.","wwwwwwwwwww",".wwwww.w.w.","..www......"],{w:"#cfd8d4",e:"#22303a"})};
 const PIECES=[{d:367,k:"diver"},{d:565,k:"peng"},{d:1290,k:"angler",sd:1},{d:2060,k:"whale",l:0},{d:2440,k:"vent",sd:0},{d:3850,k:"titanic",l:0},{d:3795,k:"titan",l:0},{d:4740,k:"cuke",sd:0},{d:5350,k:"sub",l:0},{d:6540,k:"snail"}];
 {const dr=i=>rnd(DIVE_N*17.31+i*3.7),add=(k,lo,hi,i)=>{let d=lo+dr(i)*(hi-lo);for(let n=0;n<5;n++)if(PIECES.some(p=>Math.abs(p.d-d)<150))d+=170;PIECES.push({d,k,sd:dr(i+50)<.5?0:1})};
   add("eye",900,3400,1);add("tent",1500,4000,2);add("chest",700,4200,3);add("anchor",380,1100,4);add("bones",1200,4200,5);add("eel",1600,4000,6);add("angler",2600,4600,7);add("eye",4000,6600,8);add("tent",4200,6600,9);add("chest",4400,6800,10)}
+if(XMAS){const dr=i=>rnd(DIVE_N*23.1+i*5.3),add=(k,lo,hi,i)=>{let d=lo+dr(i)*(hi-lo);for(let n=0;n<5;n++)if(PIECES.some(p=>Math.abs(p.d-d)<150))d+=170;PIECES.push({d,k,sd:dr(i+50)<.5?0:1})};
+  PIECES.push({d:95,k:"xtree",sd:0},{d:430,k:"sleigh"});add("gift",600,2400,1);add("gift",2600,5200,2);add("cane",400,1800,3);add("cane",2000,4500,4);add("cane",4600,6600,5)}
 PIECES.forEach((p,i)=>{p.l=p.l===0?0:1;p.s=rnd(i+.77)});
 let prev=performance.now(),lastCy=0,lastDr=0;
 function frame(now){
@@ -597,6 +607,7 @@ function frame(now){
   if(y0>0){const g=cx.createLinearGradient(0,y0-H*.8,0,y0);g.addColorStop(0,"#2b2a52");g.addColorStop(.55,"#b65a7c");g.addColorStop(1,"#ffb37a");cx.fillStyle=g;cx.fillRect(0,0,FW,y0);
     cx.fillStyle="rgba(255,255,255,.7)";for(let i=0;i<24;i++){const sy2=y0-H*.8+rnd(i)*H*.4;if(sy2<y0-150)R(rnd(i+50)*W,sy2,2,2)}
     cx.fillStyle="#ffe2a8";cx.beginPath();cx.arc(W*.74,y0+4,30,Math.PI,0);cx.fill();
+    if(XMAS){cx.fillStyle="rgba(255,255,255,.85)";for(let i=0;i<46;i++){const fy=((rnd(i+3)*y0+t*(14+rnd(i+5)*22))%Math.max(1,y0)),fx=(rnd(i)*W+Math.sin(t*.8+i)*12+W)%W,z=rnd(i+9)<.3?2*U:U;R(fx,fy,z,z)}}
     cx.fillStyle="rgba(255,236,214,.85)";for(let i=0;i<3;i++){const bx=sn(((rnd(i+9)*W+t*(4+i*2))%(W+140))-70),by=sn(y0-190-i*52);R(bx,by,63,9);R(bx+12,by-9,36,9);R(bx+21,by-18,15,9)}
   }
   // water
@@ -638,6 +649,12 @@ function frame(now){
     case"tent":{const n=11,reach=.25+.75*li;let px=ex,py=y;cx.globalAlpha=.45+.55*li;for(let j=0;j<n;j++){const a=(p.sd?Math.PI:0)+Math.sin(ph*1.3+j*.5)*.5*(j/n)-(j/n)*.9*dir;px+=Math.cos(a)*2.2*u*reach;py+=Math.sin(a)*2.2*u*reach;const w=(n-j>7?3:n-j>3?2:1)*u;cx.fillStyle="rgb(124,54,64)";R(px,py,w,w);if(j%2===0&&w>u){cx.fillStyle="rgb(214,150,150)";R(px,py+w-u,u,u)}}cx.globalAlpha=1;break}
     case"chest":{const x=ex+dir*5*u;drawS(SP.chest,x,y,1,1,Math.max(.45,al));if(Math.sin(ph*2.2)>.86){cx.fillStyle="rgba(255,243,176,.95)";R(x-3*u,y-5*u,3*u,u);R(x-2*u,y-6*u,u,3*u)}break}
     case"anchor":{const x=W*(p.sd?.74:.26)+Math.sin(ph*.5)*4;cx.fillStyle="rgba(102,120,126,"+(.5+.4*li).toFixed(2)+")";for(let j=0;j<16;j++)R(x+Math.sin(ph*.5+j*.2)*1.5,y-5*u-j*3*u,u,2*u);drawS(SP.anchor,x,y,1,1,.55+.45*li);break}
+    case"xtree":{const x=W*(p.sd?.8:.2),bt=y+24*u;for(let j=0;j<3;j++){const ty=bt-j*8*u,hw=(12-j*3.4);for(let r=0;r<9;r++){const w=Math.max(1,Math.round(hw*(r+1)/9));cx.fillStyle=r%3===2?"rgb(26,96,52)":"rgb(36,124,66)";R(x-w*u,ty-9*u+r*u,(2*w+1)*u,u)}}
+      cx.fillStyle="rgb(90,60,40)";R(x-u,bt,3*u,3*u);const OC=["#ff4f5e","#ffcf3a","#5ab4ff","#f4f1ee"];for(let i=0;i<16;i++){const oy=bt-(2+rnd(i+p.s)*21)*u,ow=Math.max(1,12-((bt-oy)/u)/2.4)*.8,ox=x+(rnd(i*3+p.s)*2-1)*ow*u;cx.fillStyle=Math.sin(t*2+i)>-.4?OC[i%4]:"rgba(255,255,255,.3)";R(ox,oy,u,u)}
+      cx.fillStyle="#ffcf3a";const sy0=bt-27*u;R(x-u,sy0-u,3*u,u);R(x,sy0-2*u,u,3*u);R(x-2*u,sy0,u,u);R(x+2*u,sy0,u,u);cx.fillStyle="rgba(255,207,58,"+(.18+.12*Math.sin(t*3)).toFixed(2)+")";R(x-4*u,sy0-4*u,9*u,7*u);break}
+    case"sleigh":{const c=(ph*.06)%1;if(c<.55){const q=c/.55,x=W+120-q*(W+320),yy=y+Math.sin(q*12)*6;drawS(SP.horse,x-44*u,yy+2*u,2,1,.95);drawS(SP.horse,x-30*u,yy-2*u,2,1,.95);cx.fillStyle="rgba(255,207,58,.8)";R(x-28*u,yy,16*u,Math.max(1,U/2));drawS(SP.sleigh,x,yy,2,-1,.95);if(Math.sin(t*9)>.6)bubbles.push({x:x+8*u,d:p.d,r:2,v:30,l:1})}break}
+    case"gift":{const x=ex+dir*7*u;drawS(rnd(p.d)<.5?SP.gift:SP.gift2,x,y,1,1,Math.max(.5,al));break}
+    case"cane":{const x=ex+dir*2*u;drawS(SP.cane,x,y-4*u,1,dir,Math.max(.5,al));break}
     case"bones":drawS(SP.bones,ex+dir*(22+Math.sin(ph*.3)*6),y+Math.sin(ph*.5)*3,1,dir,al*.8);break;
     case"eel":{const c=(ph*.045)%1,x0=p.sd?W+60-c*(W+200):-60+c*(W+200),dd=p.sd?1:-1;cx.globalAlpha=.4+.6*li;for(let j=0;j<22;j++){cx.fillStyle=j>19?"rgb(125,249,200)":"rgb(38,44,62)";R(x0+dd*j*2*u,y+Math.sin(ph*2-j*.45)*7,2*u,(j<3?2:1)*u)}cx.fillStyle="#e9f5f2";R(x0,y+Math.sin(ph*2)*7,u,u);cx.globalAlpha=1;break}
     }}};
@@ -660,7 +677,8 @@ function frame(now){
     if(!RM&&Math.abs(speed)>260&&cam>260){cx.fillStyle="rgba(233,245,242,"+Math.min(.22,Math.abs(speed)*.00022).toFixed(3)+")";for(let i=0;i<7;i++){const yy=rnd(i+Math.floor(t*14))*H,d=cam+(yy-ay)/PPM,l=i%2;cx.fillRect(sn(l?W-caveW(d,d,1)-2*U:caveW(d,d,0)+U),sn(yy),U,sn(18+Math.abs(speed)*.05))}}});
   // surface line + buoy
   if(y0>-20&&y0<H+20){cx.fillStyle="rgba(255,240,220,.75)";const st=Math.max(U,2);for(let x=0;x<=W;x+=st)cx.fillRect(x,sn(y0+Math.sin(x*.05+t*1.6)*2.2),st,st);
-    const bx=sn(W*.2),by=sn(y0+Math.sin(t*1.6+bx*.05)*2.2);cx.fillStyle="#12222a";R(bx-6,by-6,15,9);R(bx,by-24,3,18);cx.fillStyle=Math.sin(t*3)>0?"#ff6b5e":"#7a2a25";R(bx-3,by-30,6,6)}
+    const bx=sn(W*.2),by=sn(y0+Math.sin(t*1.6+bx*.05)*2.2);cx.fillStyle="#12222a";R(bx-6,by-6,15,9);R(bx,by-24,3,18);cx.fillStyle=XMAS?(Math.sin(t*3)>0?"#ff4f5e":"#3ad06a"):Math.sin(t*3)>0?"#ff6b5e":"#7a2a25";R(bx-3,by-30,6,6);
+    if(XMAS){const BC=["#ff4f5e","#3ad06a","#ffcf3a","#5ab4ff"];for(let i=0,x=10;x<W;x+=26,i++){const y=sn(y0+Math.sin(x*.05+t*1.6)*2.2+Math.sin(t*1.3+i)*2)-U,on=Math.sin(t*2.2+i*1.7)>-.5;if(!on)continue;const c=BC[i%4];cx.globalAlpha=.25;cx.fillStyle=c;R(x-3*U,y-3*U,7*U,7*U);cx.globalAlpha=1;R(x-U,y-U,3*U,3*U);cx.fillStyle="rgba(255,255,255,.7)";R(x-U,y-U,U,U)}}}
   // facts and zones (sharp layer)
   FACTS.forEach((f,i)=>{const y=Y(f[0]);if(y<-20||y>H+20)return;if(f[2]){tx.font="700 13px Silkscreen, monospace";tx.fillStyle="rgba(125,249,200,.55)";tx.textAlign="left";tx.fillText("── "+f[1],14,y)}else{tx.font="11px 'IBM Plex Mono', monospace";tx.fillStyle="rgba(233,245,242,.42)";const left=i%2===0;tx.textAlign=left?"left":"right";tx.fillText(left?"── "+f[1]:f[1]+" ──",left?14:W-58,y)}});
   // marine snow
@@ -702,7 +720,11 @@ function frame(now){
   /* in the pixel sea the sprite turns in steps, like an old console would, and sits still when it is nearly level */
   if(PIX&&!spin)rot=Math.abs(rot)<.1?0:Math.round(rot/.19635)*.19635;
   const img=spr(S.gold,Math.floor(t*(sinking?14:5))&1,Math.floor(t*(sinking?9:2.2))&1,!sad&&(t%3.7)<.13,sad);
-  cx.save();cx.translate(PIX?sn(sx):sx,PIX?sn(sy+hop):sy+hop);cx.rotate(rot);cx.scale(sc*flip,sc);cx.imageSmoothingEnabled=false;cx.drawImage(img,-27,-21,54,42);cx.restore();
+  cx.save();cx.translate(PIX?sn(sx):sx,PIX?sn(sy+hop):sy+hop);cx.rotate(rot);cx.scale(sc*flip,sc);cx.imageSmoothingEnabled=false;cx.drawImage(img,-27,-21,54,42);
+  if(XMAS){const hp=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(-27+x*3,-21+y*3,w*3,h*3)},R1="#d8283a",R2="#a5182a";
+    hp(4,1,5,1,R1);hp(5,0,4,1,R1);hp(6,-1,4,1,R1);hp(8,-2,3,1,R2);hp(10,-2,1,1,R2);hp(4,1,1,1,R2);hp(6,-1,1,1,R2);
+    hp(10,-3,2,2,S.gold?"#fff3b0":"#ffffff");hp(2,2,8,2,"#ffffff");hp(2,3,8,1,"#dfe8ec")}
+  cx.restore();
   sparks=sparks.filter(p=>(p.l-=dt)>0);for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g===undefined?120:p.g)*dt;cx.globalAlpha=Math.min(1,p.l);cx.fillStyle=p.c||"rgb(255,"+(200+Math.random()*55|0)+",80)";const z=PIX?Math.max(U,sn(2+p.l*3)):2+p.l*3,px=sn(p.x),py=sn(p.y),w=PIX?U:2;if(p.s){cx.fillRect(px-z,py,z*2+w,w);cx.fillRect(px,py-z,w,z*2+w)}else cx.fillRect(px,py,z,z)}cx.globalAlpha=1;
   /* shock rings: answer landed, tier line crossed, gold */
   rings=rings.filter(r=>now-r.t0<r.T);for(const r of rings){const q=(now-r.t0)/r.T;if(q<0)continue;const eo=1-Math.pow(1-q,3);cx.globalAlpha=(1-q)*.9;pring(r.x,r.y,6+r.R*eo,1+r.w*(1-q),r.c)}cx.globalAlpha=1;
@@ -887,7 +909,7 @@ function renderPast(){const{off,best,missed,today}=PD;
 $("pastOpen").onclick=openPast;$("pastBtn").onclick=openPast;$("pastClose").onclick=()=>show("pastLayer",false);
 $("shareBtn").onclick=()=>shareIt(shareText(),$("shareBtn"),$("shareOut"));
 $("repBack").onclick=goToday;$("repHome").onclick=goToday;$("repAgain").onclick=()=>goReplay(REP);
-function subLine(){return REP?"REPLAY · "+dayLbl(REP).toUpperCase()+" · NOT POSTED":"DIVE "+NUM+" · ONE DIVE PER DAY"}
+function subLine(){return REP?"REPLAY · "+dayLbl(REP).toUpperCase()+" · NOT POSTED":XMAS?"DIVE "+NUM+" · "+(XDAY<24?(25-XDAY)+" SLEEPS TILL CHRISTMAS":XDAY===24?"CHRISTMAS EVE":XDAY===25?"MERRY CHRISTMAS":"HAPPY HOLIDAYS"):REP?"REPLAY · "+dayLbl(REP).toUpperCase()+" · NOT POSTED":"DIVE "+NUM+" · ONE DIVE PER DAY"}
 if(REP){$("tag").textContent="REPLAY · DIVE #"+REP;$("pastOpen").style.display="none"}
 /* the results screen: missed-day count on the Past Dives button; in a replay, keep the best and offer the next missed day */
 async function endExtras(){try{if(REP){const b=ls(bestKey(REP));if(!b||S.score>b.score)localStorage.setItem(bestKey(REP),JSON.stringify({score:S.score,res:S.res.map(r=>({name:r.name,pts:r.pts}))}));$("repBox").style.display="";$("repAgain").textContent="DIVE #"+REP+" AGAIN"}
