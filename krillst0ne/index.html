@@ -579,8 +579,11 @@ const PIECES=[{d:367,k:"diver"},{d:565,k:"peng"},{d:1290,k:"angler",sd:1},{d:206
 {const dr=i=>rnd(DIVE_N*17.31+i*3.7),add=(k,lo,hi,i)=>{let d=lo+dr(i)*(hi-lo);for(let n=0;n<5;n++)if(PIECES.some(p=>Math.abs(p.d-d)<150))d+=170;PIECES.push({d,k,sd:dr(i+50)<.5?0:1})};
   add("eye",900,3400,1);add("tent",1500,4000,2);add("chest",700,4200,3);add("anchor",380,1100,4);add("bones",1200,4200,5);add("eel",1600,4000,6);add("angler",2600,4600,7);add("eye",4000,6600,8);add("tent",4200,6600,9);add("chest",4400,6800,10)}
 if(XMAS){const dr=i=>rnd(DIVE_N*23.1+i*5.3),add=(k,lo,hi,i)=>{let d=lo+dr(i)*(hi-lo);for(let n=0;n<5;n++)if(PIECES.some(p=>Math.abs(p.d-d)<150))d+=170;PIECES.push({d,k,sd:dr(i+50)<.5?0:1})};
-  PIECES.push({d:95,k:"xtree",sd:0},{d:430,k:"sleigh"});add("gift",600,2400,1);add("gift",2600,5200,2);add("cane",400,1800,3);add("cane",2000,4500,4);add("cane",4600,6600,5);add("elf",250,1200,6);add("elf",1300,3000,7);add("elf",3200,5600,8);add("deer",550,1600,9);add("deer",1800,3800,10);add("deer",4000,6400,11)}
+  PIECES.push({d:95,k:"xtree",sd:0},{d:430,k:"sleigh"});add("gift",600,2400,1);add("gift",2600,5200,2);add("cane",400,1800,3);add("cane",2000,4500,4);add("cane",4600,6600,5);add("deer",550,1600,9);add("deer",1800,3800,10);add("deer",4000,6400,11)}
 PIECES.forEach((p,i)=>{p.l=p.l===0?0:1;p.s=rnd(i+.77)});
+/* a tiny Santa hat for the regulars in December: (x,y) = the image pixel the brim's left end sits on */
+function minihat(cxp,cyp,img,sc,px,py,flip){const z=sc*(PIX?U:3),ox=cxp-Math.round(img.width/2)*z,oy=cyp-Math.round(img.height/2)*z,f=(a,b,w,c)=>{cx.fillStyle=c;const X=flip<0?cxp-(a+w-Math.round(img.width/2))*z:ox+a*z;cx.fillRect(sn(X),sn(oy+b*z),w*z,z)};
+  f(px+1,py-1,3,"#d8283a");f(px+2,py-2,2,"#d8283a");f(px+3,py-3,1,"#a5182a");f(px+4,py-3,1,"#ffffff");f(px,py,5,"#ffffff")}
 let prev=performance.now(),lastCy=0,lastDr=0;
 function frame(now){
   /* hit-stop: a rare answer freezes the whole sea for a beat before the pow */
@@ -632,16 +635,16 @@ function frame(now){
   /* middle layer: jellyfish drifting between the far wall and the shrimp; they glow once the light is gone */
   {const MP=.65,cm=cam*MP,ST=470,k0=Math.max(0,Math.floor((cm-ay/PPM)/ST)-1),k1=Math.floor((cm+(H-ay)/PPM)/ST)+1;
     for(let k=k0;k<=k1;k++){const D=k*ST+rnd(k+40)*260+150,real=D/MP,y=ay+(D-cm)*PPM-((t*6+k*37)%60),x=W*(.14+.72*rnd(k+60))+Math.sin(t*.4+k)*18;if(y<y0+30||y<-40||y>H+40)continue;
-      if(real>1000)late.push(()=>jelly(x,y,t*2.2+k,"rgba(201,184,255,.6)"));else jelly(x,y,t*2.2+k,"rgba(233,245,242,.2)")}}
+      if(real>1000)late.push(()=>jelly(x,y,t*2.2+k,XMAS?(k%2?"rgba(255,96,110,.65)":"rgba(96,230,130,.6)"):"rgba(201,184,255,.6)"));else jelly(x,y,t*2.2+k,"rgba(233,245,242,.2)")}}
   // kelp
   if(cam<760){cx.lineCap="round";for(let k=0;k<6;k++){const bx=k<3?10+k*22:W-12-(k-3)*22,d0=70+k*26,d1=470+rnd(k)*90;cx.strokeStyle="rgba(5,34,38,"+(.5+rnd(k+3)*.25)+")";cx.lineWidth=5+rnd(k)*3;cx.beginPath();for(let d=d1;d>=d0;d-=18){const x=bx+Math.sin(d*.03+t*.9+k)*7*(1-(d-d0)/(d1-d0)*.6);d===d1?cx.moveTo(x,Y(d)):cx.lineTo(x,Y(d))}cx.stroke()}}
   // sea floor of stones
   const yf=Y(7030);if(yf<H){cx.fillStyle="#0b1114";cx.fillRect(0,yf,FW,FH-yf);for(let i=0;i<46;i++){const sx2=rnd(i)*W,sy2=yf+6+rnd(i+70)*Math.min(240,H),r=7+rnd(i+20)*18;cx.fillStyle=i%9===0?"rgba(125,249,200,.5)":"rgba("+(40+rnd(i)*40|0)+","+(52+rnd(i)*40|0)+","+(58+rnd(i)*40|0)+",1)";cx.beginPath();cx.ellipse(sx2,sy2,r,r*.62,0,0,7);cx.fill()}}
   const pieces=layer=>{const u=Math.max(U,2);for(const p of PIECES){if(p.l!==layer)continue;const y=Y(p.d);if(y<-150||y>H+150)continue;const li=Math.max(0,1-Math.abs(y-sy)/330),al=.2+.8*li,wl=caveW(p.d,p.d,0),wr=W-caveW(p.d,p.d,1),ph=t+p.s*10,ex=p.sd?wr:wl,dir=p.sd?-1:1;
     switch(p.k){
-    case"diver":{const x=W*.3+Math.sin(ph*.3)*14;drawS(SP.diver,x,y+Math.sin(ph)*3,1,1,Math.max(.7,al));if(Math.random()<dt*2)bubbles.push({x:x+14,d:p.d-5,r:2,v:30,l:1.4});break}
-    case"peng":{const c=(ph*.11)%1;if(c<.5){const q=c/.5;drawS(SP.peng,-40+q*(W+80),y+Math.sin(q*6.283)*26,1,1,.9)}break}
-    case"angler":{const x=ex+dir*(34-(1-li)*22),yy=y+Math.sin(ph*.8)*4,z=PIX?U:3,lx=x-dir*5*z,ly=yy-4*z,pu=.6+.35*Math.sin(ph*3);drawS(SP.angler,x,yy,1,-dir,al);cx.fillStyle="rgba(125,249,200,"+(pu*.16).toFixed(3)+")";R(lx-3*u,ly-3*u,7*u,7*u);cx.fillStyle="rgba(125,249,200,"+pu.toFixed(2)+")";R(lx,ly,u,u);break}
+    case"diver":{const x=W*.3+Math.sin(ph*.3)*14;drawS(SP.diver,x,y+Math.sin(ph)*3,1,1,Math.max(.7,al));if(XMAS)minihat(x,y+Math.sin(ph)*3,SP.diver,1,8,0,1);if(Math.random()<dt*2)bubbles.push({x:x+14,d:p.d-5,r:2,v:30,l:1.4});break}
+    case"peng":{const c=(ph*.11)%1;if(c<.5){const q=c/.5,px2=-40+q*(W+80),py2=y+Math.sin(q*6.283)*26;drawS(SP.peng,px2,py2,1,1,.9);if(XMAS)minihat(px2,py2,SP.peng,1,3,-1,1)}break}
+    case"angler":{const x=ex+dir*(34-(1-li)*22),yy=y+Math.sin(ph*.8)*4,z=PIX?U:3,lx=x-dir*5*z,ly=yy-4*z,pu=.6+.35*Math.sin(ph*3),lc=XMAS?(Math.floor(t*1.2+p.s*4)%2?"255,80,96":"90,230,120"):"125,249,200";drawS(SP.angler,x,yy,1,-dir,al);cx.fillStyle="rgba("+lc+","+(pu*.2).toFixed(3)+")";R(lx-3*u,ly-3*u,7*u,7*u);cx.fillStyle="rgba("+lc+","+pu.toFixed(2)+")";R(lx,ly,u,u);if(XMAS)R(lx-u,ly-u,u,u);break}
     case"whale":{const x=W*.5+Math.sin(ph*.07)*W*.22;drawS(SP.whale,x,y,2,1,.38+.5*li);drawS(SP.squid,x-22*u-Math.sin(ph*.9)*4,y+5*u,1,1,.3+.6*li);break}
     case"vent":{cx.globalAlpha=.55+.45*li;for(let j=0;j<8;j++){cx.fillStyle=j%2?"rgb(46,38,54)":"rgb(36,30,44)";R(ex+dir*(2*u)-(dir<0?(9-j)*u:0),y-j*3*u,(9-j)*u,3*u)}cx.globalAlpha=1;const tx2=ex+dir*4*u,ty2=y-24*u;cx.fillStyle="rgba(255,120,50,"+(.5+.3*Math.sin(ph*5)).toFixed(2)+")";R(tx2-u,ty2,3*u,u);R(ex+dir*3*u,y-8*u,u,3*u);
       for(let i=0;i<9;i++){const c=(t*.22+i/9)%1;cx.fillStyle="rgba(58,50,68,"+((1-c)*.6).toFixed(2)+")";R(tx2+Math.sin(i*2+c*5)*14*c-(1+c*3)*u,ty2-c*120,(2+c*6)*u,(2+c*4)*u)}
@@ -684,12 +687,13 @@ function frame(now){
     if(!RM&&Math.abs(speed)>260&&cam>260){cx.fillStyle="rgba(233,245,242,"+Math.min(.22,Math.abs(speed)*.00022).toFixed(3)+")";for(let i=0;i<7;i++){const yy=rnd(i+Math.floor(t*14))*H,d=cam+(yy-ay)/PPM,l=i%2;cx.fillRect(sn(l?W-caveW(d,d,1)-2*U:caveW(d,d,0)+U),sn(yy),U,sn(18+Math.abs(speed)*.05))}}});
   // surface line + buoy
   if(y0>-20&&y0<H+20){cx.fillStyle="rgba(255,240,220,.75)";const st=Math.max(U,2);for(let x=0;x<=W;x+=st)cx.fillRect(x,sn(y0+Math.sin(x*.05+t*1.6)*2.2),st,st);
-    const bx=sn(W*.2),by=sn(y0+Math.sin(t*1.6+bx*.05)*2.2);cx.fillStyle="#12222a";R(bx-6,by-6,15,9);R(bx,by-24,3,18);cx.fillStyle=XMAS?(Math.sin(t*3)>0?"#ff4f5e":"#3ad06a"):Math.sin(t*3)>0?"#ff6b5e":"#7a2a25";R(bx-3,by-30,6,6);
+    const bx=sn(W*.2),by=sn(y0+Math.sin(t*1.6+bx*.05)*2.2);cx.fillStyle="#12222a";R(bx-6,by-6,15,9);R(bx,by-24,3,18);if(XMAS){const wx=bx+1,wy=by-14;for(let i=0;i<20;i++){const a=i/20*6.283;cx.fillStyle=i%3?"#2f8a4a":"#3ad06a";R(wx+Math.cos(a)*8-3,wy+Math.sin(a)*8-3,6,6)}cx.fillStyle="#d8283a";R(wx-7,wy+7,6,6);R(wx+2,wy+7,6,6);R(wx-2,wy+9,5,5);cx.fillStyle="#ffcf3a";R(wx-10,wy-5,3,3);R(wx+8,wy+1,3,3);R(wx-2,wy-11,3,3)}
+    cx.fillStyle=XMAS?(Math.sin(t*3)>0?"#ff4f5e":"#3ad06a"):Math.sin(t*3)>0?"#ff6b5e":"#7a2a25";R(bx-3,by-30,6,6);
     if(XMAS){const BC=["#ff4f5e","#3ad06a","#ffcf3a","#5ab4ff"];for(let i=0,x=10;x<W;x+=26,i++){const y=sn(y0+Math.sin(x*.05+t*1.6)*2.2+Math.sin(t*1.3+i)*2)-U,on=Math.sin(t*2.2+i*1.7)>-.5;if(!on)continue;const c=BC[i%4];cx.globalAlpha=.25;cx.fillStyle=c;R(x-3*U,y-3*U,7*U,7*U);cx.globalAlpha=1;R(x-U,y-U,3*U,3*U);cx.fillStyle="rgba(255,255,255,.7)";R(x-U,y-U,U,U)}}}
   // facts and zones (sharp layer)
   FACTS.forEach((f,i)=>{const y=Y(f[0]);if(y<-20||y>H+20)return;if(f[2]){tx.font="700 13px Silkscreen, monospace";tx.fillStyle="rgba(125,249,200,.55)";tx.textAlign="left";tx.fillText("── "+f[1],14,y)}else{tx.font="11px 'IBM Plex Mono', monospace";tx.fillStyle="rgba(233,245,242,.42)";const left=i%2===0;tx.textAlign=left?"left":"right";tx.fillText(left?"── "+f[1]:f[1]+" ──",left?14:W-58,y)}});
   // marine snow
-  for(const s of snow){s.y-=(speed*PPM*s.z*dt)/H;s.y+=dt*.004*s.z;s.x+=Math.sin(t+s.z*9)*.0002;s.y=((s.y%1)+1)%1;const sy2=s.y*H;if(sy2<y0)continue;const len=Math.min(s.big?44:26,Math.abs(speed)*PPM*s.z*.03),z=s.big?2*Math.max(U,2):Math.max(U,1.6*s.z+.6);cx.fillStyle="rgba(210,240,236,"+(s.big?.14:.12+s.z*.3).toFixed(2)+")";cx.fillRect(sn(s.x*W),sn(sy2-len),z,sn(z+len))}
+  for(const s of snow){s.y-=(speed*PPM*s.z*dt)/H;s.y+=dt*.004*s.z;s.x+=Math.sin(t+s.z*9)*.0002;s.y=((s.y%1)+1)%1;const sy2=s.y*H;if(sy2<y0)continue;const len=Math.min(s.big?44:26,Math.abs(speed)*PPM*s.z*.03),z=s.big?2*Math.max(U,2):Math.max(U,1.6*s.z+.6);cx.fillStyle="rgba(210,240,236,"+(s.big?.14:.12+s.z*.3).toFixed(2)+")";if(XMAS&&s.big&&len<8){const fx=sn(s.x*W),fy=sn(sy2),q=Math.max(U,2);cx.fillStyle="rgba(240,250,255,.35)";cx.fillRect(fx-2*q,fy,5*q,q);cx.fillRect(fx,fy-2*q,q,5*q);cx.fillRect(fx-q,fy-q,q,q);cx.fillRect(fx+q,fy-q,q,q);cx.fillRect(fx-q,fy+q,q,q);cx.fillRect(fx+q,fy+q,q,q)}else cx.fillRect(sn(s.x*W),sn(sy2-len),z,sn(z+len))}
   // fish
   const span=H/PPM;for(const f of fish){f.x+=f.v*dt;if(f.x<-.15||f.x>1.15||f.d<cam-span||f.d>cam+span){f.d=Math.max(30,cam+(Math.random()*1.3-.3)*span*.8);f.x=f.v>0?-.1:1.1}const fy=Y(f.d);if(fy<y0+12||fy>H+20)continue;const fx=f.x*W,dir=f.v>0?1:-1,L=16*f.s;
     if(f.d>1100){late.push(()=>{const a=.5+.35*Math.sin(t*2+f.d);cx.fillStyle="rgba(125,249,200,"+(a*.16).toFixed(3)+")";R(fx-2*U,fy-2*U,5*U,5*U);cx.fillStyle="rgba(125,249,200,"+a.toFixed(2)+")";R(fx,fy,U,U);cx.fillStyle="rgba(125,249,200,"+(a*.45).toFixed(2)+")";R(fx-dir*4*U,fy+U,2*U,U)})}
