@@ -439,7 +439,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1796758533";
+const BUILD="1796758560";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -2299,9 +2299,9 @@ function frameD(now){
   for(let i=0;i<50;i++){const y=((hash(i,1)*H+T*12*(1+hash(i,2)))%H),x=hash(i,3)*W;if(y>surf)R(x,y,2,2,"rgba(200,235,232,.25)")}
   /* the group, and the player */
   const lures=[];
-  for(const d of DS){if(T<TLD.light)continue;const u=eo(cl((T-d.lit+.8)/.8)),x=lerp(d.fx,d.x,u),y=d.y+Math.sin(T*1.3+d.i)*2*s;const L=angler(x,y,s,d.face,T,d.flip,T>=d.lit,d.i);d.L=L;if(T>=d.lit&&T<TLD.rel+.2)lures.push(L)}
+  for(const d of DS){if(T<TLD.light)continue;const u=eo(cl((T-d.lit+.8)/.8)),x=lerp(d.fx,d.x,u),y=d.y+Math.sin(T*1.3+d.i)*2*s;const L=angler(x,y,s,d.face,T,d.flip,T>=d.lit,d.i);d.L=L;if(T>=d.lit&&T<TLD.rel)lures.push(L)}
   let PL=null;
-  if(form==="fish"){const ps=Math.max(3,Math.round(P*.95));PL=angler(mx,my,ps,dFace,T,false,true,9);if(T<TLD.rel+.2)lures.push(PL)}
+  if(form==="fish"){const ps=Math.max(3,Math.round(P*.95));PL=angler(mx,my,ps,dFace,T,false,true,9);if(T<TLD.rel)lures.push(PL)}
   else{cx.save();cx.translate(Math.round(mx),Math.round(my));cx.scale(shS,shS);const fr=(Math.floor(T*5)&1)+((Math.floor(T*2.2)&1)<<1);cx.drawImage(SH[fr][0],-9,-7);if(tint>0){cx.globalAlpha=tint*.8;cx.drawImage(tint>0?SHD[fr]:SH[fr][0],-9,-7);cx.globalAlpha=1}cx.restore()}
   /* the dark closes in; lanterns cut light out of it */
   const dk=cl((depth-600)/2400)*.9*(1-.55*cl((T-TLD.rel-.6)/2.2));
