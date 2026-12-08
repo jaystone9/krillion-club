@@ -63,6 +63,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #title{top:0;bottom:0;display:flex;flex-direction:column;align-items:center;padding:13% 20px 22px;text-align:center}
 h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,11.5vw,56px);margin:0;letter-spacing:.02em;color:var(--foam);text-shadow:3px 3px 0 #0a2a33}
 h1 em{font-style:normal;color:var(--amber)}
+em.snowman{display:inline-block;line-height:0}em.snowman svg{height:1.02em;width:auto;vertical-align:-.1em;filter:drop-shadow(3px 3px 0 #0a2a33)}.top em.snowman svg{filter:none;vertical-align:-.14em}
 .tag{font-family:var(--display);font-size:11px;letter-spacing:.3em;color:var(--foam);margin:10px 0 0}
 .how{margin:14px 0 0;font-size:13px;line-height:1.55;color:var(--foam);max-width:30ch;font-weight:500;text-shadow:0 1px 0 rgba(20,10,40,.6);background:rgba(6,16,22,.8);padding:10px 14px;position:relative;z-index:1}
 /* home extras (Nov 30): who has dived in your group today (a count, no scores) and your streak */
@@ -405,6 +406,9 @@ if(REP)document.documentElement.classList.add("replay");
 /* December: a Santa hat on the shrimp and Christmas things in the sea (Pacific time; #xmas forces it on, #noxmas off) */
 const XMAS=/noxmas/.test(location.hash)?false:/xmas/.test(location.hash)||new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",month:"numeric"}).format(new Date())==="12";
 const XDAY=+new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",day:"numeric"}).format(new Date());
+if(XMAS){const SM=["...kkkk...","...kkkk...","..kkkkkk..","...wwww...","..wkwwkw..","..wwwooo..","...wwww...","..rrrrrr..",".wwwwwwrr.","wwwwkwwwrw","wwwwwwwwww","wwwwkwwwww","wwwwwwwwww",".wwwwwwww.","..wwwwww.."],SC={k:"#0b1c24",w:"#f4f1ee",o:"#ff8a3a",r:"#d8283a"};
+  let svg='<svg viewBox="0 0 10 15" shape-rendering="crispEdges" aria-hidden="true">';SM.forEach((r,y)=>{for(let x=0;x<10;x++)if(SC[r[x]])svg+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+SC[r[x]]+'"/>'});svg+='<rect x="9" y="11" width="1" height="1" fill="#d6cfd9"/></svg>';
+  document.querySelectorAll("h1 em, .top strong em").forEach(e=>{e.innerHTML=svg;e.classList.add("snowman");e.setAttribute("aria-label","0")})}
 let DAY=null,INDEX=[];const NUM="#"+String(DIVE_N).padStart(3,"0");
 function norm(s){return s.toLowerCase().replace(/đ/g,"d").replace(/ø/g,"o").replace(/ł/g,"l").replace(/ß/g,"ss").replace(/æ/g,"ae").replace(/œ/g,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/['’.]/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/^(the|a|an) /,"")}
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const p=[];for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){let d=p[0];p[0]=i;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,d+(a[i-1]===b[j-1]?0:1));d=t}}return p[b.length]}
@@ -565,6 +569,8 @@ const SP={
   anchor:mkS(["..ggg..","..g.g..","..ggg..","...g...","ggggggg","...g...","g..g..g","gg.g.gg",".ggggg."],{g:"#66787e"}),
   gift:mkS(["...y.y...","....y....","rrrryrrrr","rrrryrrrr","yyyyyyyyy","rrrryrrrr","rrrryrrrr"],{r:"#c8303a",y:"#ffcf3a"}),
   gift2:mkS(["..w...w..","...w.w...","ggggwgggg","ggggwgggg","wwwwwwwww","ggggwgggg","ggggwgggg"],{g:"#2f8a4a",w:"#f4f1ee"}),
+  elf:mkS(["...........ggg....","..........ggggw...",".....tttt.sssmm...","yy.gggggggsssmm...","yyggggggggggss....","yy.ggrrrgg........","....gg.gg........."],{g:"#2f9a4a",w:"#f4f1ee",t:"#9aa6ad",s:"#f1c7a5",m:"#7fd8f0",y:"#ffcf3a",r:"#d8283a"}),
+  deer:mkS(["..............a.a...","..............aaa.a.","...............aa...","....tttt......bbbmm.",".bbbbbbbbbbbbbbbbmmn","bbbbbbbbbbbbbbbbbb..",".bbwwwwwwwwwbbb.....","..b.b......b.b......",".b...b....b...b....."],{a:"#c9a46a",b:"#8a5a3a",w:"#c9a07a",m:"#7fd8f0",n:"#1a1010",t:"#9aa6ad"}),
   cane:mkS(["..rwr.",".w...w","r....r","w.....","r.....","w.....","r.....","w.....","r....."],{r:"#e0303a",w:"#f4f1ee"}),
   horse:mkS([".yy..",".yeyy","..yy.",".yyy.","yyy..","yyy..",".yyy.","..yy.","...y."],{y:"#ffb454",e:"#0b1c24"}),
   sleigh:mkS([".........ggrg..","r........ggyg..","rr......gggggg.","rrrrrrrrrrrrrrr","rrrrrrrrrrrrrrr",".rrrrrrrrrrrrr.","y.............y",".yyyyyyyyyyyyyy"],{r:"#c8303a",g:"#3a8a4a",y:"#ffcf3a"}),
@@ -573,7 +579,7 @@ const PIECES=[{d:367,k:"diver"},{d:565,k:"peng"},{d:1290,k:"angler",sd:1},{d:206
 {const dr=i=>rnd(DIVE_N*17.31+i*3.7),add=(k,lo,hi,i)=>{let d=lo+dr(i)*(hi-lo);for(let n=0;n<5;n++)if(PIECES.some(p=>Math.abs(p.d-d)<150))d+=170;PIECES.push({d,k,sd:dr(i+50)<.5?0:1})};
   add("eye",900,3400,1);add("tent",1500,4000,2);add("chest",700,4200,3);add("anchor",380,1100,4);add("bones",1200,4200,5);add("eel",1600,4000,6);add("angler",2600,4600,7);add("eye",4000,6600,8);add("tent",4200,6600,9);add("chest",4400,6800,10)}
 if(XMAS){const dr=i=>rnd(DIVE_N*23.1+i*5.3),add=(k,lo,hi,i)=>{let d=lo+dr(i)*(hi-lo);for(let n=0;n<5;n++)if(PIECES.some(p=>Math.abs(p.d-d)<150))d+=170;PIECES.push({d,k,sd:dr(i+50)<.5?0:1})};
-  PIECES.push({d:95,k:"xtree",sd:0},{d:430,k:"sleigh"});add("gift",600,2400,1);add("gift",2600,5200,2);add("cane",400,1800,3);add("cane",2000,4500,4);add("cane",4600,6600,5)}
+  PIECES.push({d:95,k:"xtree",sd:0},{d:430,k:"sleigh"});add("gift",600,2400,1);add("gift",2600,5200,2);add("cane",400,1800,3);add("cane",2000,4500,4);add("cane",4600,6600,5);add("elf",250,1200,6);add("elf",1300,3000,7);add("elf",3200,5600,8);add("deer",550,1600,9);add("deer",1800,3800,10);add("deer",4000,6400,11)}
 PIECES.forEach((p,i)=>{p.l=p.l===0?0:1;p.s=rnd(i+.77)});
 let prev=performance.now(),lastCy=0,lastDr=0;
 function frame(now){
@@ -653,6 +659,7 @@ function frame(now){
       cx.fillStyle="rgb(90,60,40)";R(x-u,bt,3*u,3*u);const OC=["#ff4f5e","#ffcf3a","#5ab4ff","#f4f1ee"];for(let i=0;i<16;i++){const oy=bt-(2+rnd(i+p.s)*21)*u,ow=Math.max(1,12-((bt-oy)/u)/2.4)*.8,ox=x+(rnd(i*3+p.s)*2-1)*ow*u;cx.fillStyle=Math.sin(t*2+i)>-.4?OC[i%4]:"rgba(255,255,255,.3)";R(ox,oy,u,u)}
       cx.fillStyle="#ffcf3a";const sy0=bt-27*u;R(x-u,sy0-u,3*u,u);R(x,sy0-2*u,u,3*u);R(x-2*u,sy0,u,u);R(x+2*u,sy0,u,u);cx.fillStyle="rgba(255,207,58,"+(.18+.12*Math.sin(t*3)).toFixed(2)+")";R(x-4*u,sy0-4*u,9*u,7*u);break}
     case"sleigh":{const c=(ph*.06)%1;if(c<.55){const q=c/.55,x=W+120-q*(W+320),yy=y+Math.sin(q*12)*6;drawS(SP.horse,x-44*u,yy+2*u,2,1,.95);drawS(SP.horse,x-30*u,yy-2*u,2,1,.95);cx.fillStyle="rgba(255,207,58,.8)";R(x-28*u,yy,16*u,Math.max(1,U/2));drawS(SP.sleigh,x,yy,2,-1,.95);if(Math.sin(t*9)>.6)bubbles.push({x:x+8*u,d:p.d,r:2,v:30,l:1})}break}
+    case"elf":case"deer":{const c=(ph*(p.k==="elf"?.07:.05))%1;if(c<.6){const q=c/.6,dirn=p.sd?-1:1,x=dirn>0?-70+q*(W+140):W+70-q*(W+140),yy=y+Math.sin(q*18)*5;const hx=x+dirn*(p.k==="elf"?12:26)*u,hg=cx.createRadialGradient(hx,yy,2,hx,yy,60);hg.addColorStop(0,"rgba(255,244,200,.32)");hg.addColorStop(1,"rgba(255,244,200,0)");cx.fillStyle=hg;cx.fillRect(hx-60,yy-60,120,120);drawS(p.k==="elf"?SP.elf:SP.deer,x,yy,p.k==="elf"?1.7:2,dirn,1);cx.fillStyle="#fff3b0";R(hx,yy-(p.k==="elf"?2:3)*u,u,u);if(Math.random()<dt*3)bubbles.push({x:x+dirn*24,d:p.d-6,r:2+Math.random()*2,v:30,l:1.3})}break}
     case"gift":{const x=ex+dir*7*u;drawS(rnd(p.d)<.5?SP.gift:SP.gift2,x,y,1,1,Math.max(.5,al));break}
     case"cane":{const x=ex+dir*2*u;drawS(SP.cane,x,y-4*u,1,dir,Math.max(.5,al));break}
     case"bones":drawS(SP.bones,ex+dir*(22+Math.sin(ph*.3)*6),y+Math.sin(ph*.5)*3,1,dir,al*.8);break;
@@ -909,7 +916,7 @@ function renderPast(){const{off,best,missed,today}=PD;
 $("pastOpen").onclick=openPast;$("pastBtn").onclick=openPast;$("pastClose").onclick=()=>show("pastLayer",false);
 $("shareBtn").onclick=()=>shareIt(shareText(),$("shareBtn"),$("shareOut"));
 $("repBack").onclick=goToday;$("repHome").onclick=goToday;$("repAgain").onclick=()=>goReplay(REP);
-function subLine(){return REP?"REPLAY · "+dayLbl(REP).toUpperCase()+" · NOT POSTED":XMAS?"DIVE "+NUM+" · "+(XDAY<24?(25-XDAY)+" SLEEPS TILL CHRISTMAS":XDAY===24?"CHRISTMAS EVE":XDAY===25?"MERRY CHRISTMAS":"HAPPY HOLIDAYS"):REP?"REPLAY · "+dayLbl(REP).toUpperCase()+" · NOT POSTED":"DIVE "+NUM+" · ONE DIVE PER DAY"}
+function subLine(){return REP?"REPLAY · "+dayLbl(REP).toUpperCase()+" · NOT POSTED":"DIVE "+NUM+" · ONE DIVE PER DAY"}
 if(REP){$("tag").textContent="REPLAY · DIVE #"+REP;$("pastOpen").style.display="none"}
 /* the results screen: missed-day count on the Past Dives button; in a replay, keep the best and offer the next missed day */
 async function endExtras(){try{if(REP){const b=ls(bestKey(REP));if(!b||S.score>b.score)localStorage.setItem(bestKey(REP),JSON.stringify({score:S.score,res:S.res.map(r=>({name:r.name,pts:r.pts}))}));$("repBox").style.display="";$("repAgain").textContent="DIVE #"+REP+" AGAIN"}
