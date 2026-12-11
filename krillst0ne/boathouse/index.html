@@ -245,7 +245,8 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
   let best=null,bl=0,tie=false;for(const e of L){const E=tok(canon(e.k)),es=E.join(" ");if(es.length<3||T.length-E.length>3||T.length<=E.length)continue;if(ts.includes(" "+es+" ")){if(es.length>bl){best=e;bl=es.length;tie=false}else if(es.length===bl&&e.name!==best.name)tie=true}}
   if(best&&!tie)return best;
   if(T.join(" ").length<5)return null;const hits=new Set();let h=null;for(const e of L){const es=" "+tok(canon(e.k)).join(" ")+" ";if(es.includes(ts)){hits.add(e.name);h=e}}
-  return hits.size===1?h:null}
+  /* only when what was typed starts the answer or is at least half of it: "bun bo" for Bun bo Hue, but not a bare "shrimp" for Drunken shrimp (Dec 11) */
+  if(hits.size!==1)return null;const hs=" "+tok(canon(h.k)).join(" ")+" ";return hs.startsWith(ts)||(ts.length-2)*2>=hs.length-2?h:null}
 
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
