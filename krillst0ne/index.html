@@ -449,7 +449,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1797096220";
+const BUILD="1797096536";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -793,7 +793,7 @@ function resolve(m){if(S.phase!=="input")return;S.phase="reveal";$("ans").blur()
 $("next").onclick=()=>{if(S.phase!=="result")return;audio();if(S.i<6)startRound(S.i+1);else finish()};
 $("begin").onclick=()=>{if(S.res.length>=7||!DAY)return;if(!GUEST&&!$("who").value){showWho(true);$("sub").textContent="PICK YOUR NAME FIRST";$("who").focus();return}audio();show("title",false);show("hud",true);show("snd",true);if(!S.res.length)splash();startRound(S.res.length)};
 function finish(){droneStop();S.phase="end";S.gatesHold=null;show("res",false);show("next",false);S.surf={d0:S.depth,t0:performance.now(),T:RM?400:2100};/* a 500+ finish hands straight to the 500 Club cutscene (under 150: the BEACHED whale) as the shrimp reaches the surface, and the results build underneath it. Depth goes to 0 so the view stays at the surface after the rise (the rise itself runs from S.surf.d0) */
-  let k5=false;try{const w=GUEST?"":$("who").value;const nT=p=>S.res.filter(r=>r.pts===p).length,sq=nT(60)>=5,sc=nT(30)>=5,fh=S.score>=400&&S.score<500,bb=nT(10)>=5,dc=nT(85)>=5,ms=nT(0)>=4;if(window.KS500)KS500.count=sq?nT(60):sc?nT(30):bb?nT(10):dc?nT(85):ms?nT(0):7;if(window.KS500&&(S.score>=500||S.score<150||sq||sc||bb||dc||ms||fh)&&(GUEST||w)){k5=true;S.depth=0;const hi=S.score>=500;setTimeout(()=>{const y=H*.6-S.cam*PPM,f=GUEST||CG?"Jay":w;sq?KS500.squid(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):sc?KS500.school(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):bb?KS500.bubble(w,S.score,DLBL,GUEST||CG?"":w,y):dc?KS500.deep(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):ms?KS500.lost(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):fh?KS500.seal(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):hi?KS500.play(w,S.score,DLBL,f,S.gold,y,(!GUEST&&!CG&&ROST[GRP])||[]):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w,y)},RM?450:2150)}}catch(e){}
+  let k5=false;try{const w=GUEST?"":$("who").value;const nT=p=>S.res.filter(r=>r.pts===p).length,sq=nT(60)>=5,sc=nT(30)>=5,fh=S.score>=400&&S.score<500,bb=nT(10)>=5,dc=nT(85)>=5,ms=nT(0)>=4,gd=nT(100)>=1;if(window.KS500)KS500.golds=nT(100);if(window.KS500)KS500.count=sq?nT(60):sc?nT(30):bb?nT(10):dc?nT(85):ms?nT(0):7;if(window.KS500&&(S.score>=500||S.score<150||sq||sc||bb||dc||ms||fh||gd)&&(GUEST||w)){k5=true;S.depth=0;const hi=S.score>=500;setTimeout(()=>{const y=H*.6-S.cam*PPM,f=GUEST||CG?"Jay":w;sq?KS500.squid(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):sc?KS500.school(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):bb?KS500.bubble(w,S.score,DLBL,GUEST||CG?"":w,y):dc?KS500.deep(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):ms?KS500.lost(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):fh?KS500.seal(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):hi?KS500.play(w,S.score,DLBL,f,S.gold,y,(!GUEST&&!CG&&ROST[GRP])||[]):gd?KS500.wed(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[],y):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w,y)},RM?450:2150)}}catch(e){}
   pips();setTimeout(buildEnd,k5?(RM?750:2500):(RM?300:2000));
   /* 500 CLUB: every time a named player finishes a dive on 500+, the mermaid cutscene plays over the results */
 }
@@ -805,7 +805,7 @@ function buildEnd(){setTimeout(()=>{try{loadChAll()}catch(e){}},300);
   $("eRow").textContent=S.res.map(r=>(TIERS[r.pts]||TIERS[0]).e).join("");
   $("catch").innerHTML=S.res.map((r,i)=>{const d=DAY[r.round];let h="";for(const p of ORDER.slice().reverse()){const T=TIERS[p];if(!(d.t[p]||"").split(";").filter(Boolean).length)continue;h+="<h3 style=\"color:"+T.c+"\">"+T.e+" "+T.n+" · +"+p+" · "+(function(){const all=d.t[p].split(";").filter(Boolean).map(e=>e.split("|")[0]);let show=all.slice(0,150);if(r.pts===p&&!show.includes(r.name))show.unshift(r.name);return all.length+"</h3><p>"+show.map(n=>n===r.name&&r.pts===p?"<mark>"+esc(n)+" · YOU</mark>":esc(n)).join(", ")+(all.length>show.length?" <b>and "+(all.length-show.length).toLocaleString("en-US")+" more</b>":"")+"</p>"})();for(const n in d.notes){if(d.t[p].split(";").some(e=>e.split("|")[0]===n))h+="<i>"+esc(n)+": "+esc(d.notes[n])+"</i>"}}
     return"<details><summary><span>"+TIERS[r.pts].e+"</span><span><small>"+esc(r.q)+"</small><span>"+esc(r.name)+"</span></span><b>"+r.pts+"</b></summary><div class=\"al\">"+h+"</div></details>"}).join("");
-  $("shareOut").style.display="none";$("copy").textContent="COPY";$("shareBtn").textContent="SHARE";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500,nT=p=>S.res.filter(r=>r.pts===p).length,sq=nT(60)>=5,sc=nT(30)>=5,fh=S.score>=400&&S.score<500,bb=nT(10)>=5,dc=nT(85)>=5,ms=nT(0)>=4;if(window.KS500)KS500.count=sq?nT(60):sc?nT(30):bb?nT(10):dc?nT(85):ms?nT(0):7;b5.style.display=window.KS500&&(hi||S.score<150||sq||sc||bb||dc||ms||fh)&&(GUEST||w)?"block":"none";b5.textContent=sq?"🦑 WATCH YOUR SQUIDDING OUT":sc?"🐟 WATCH YOUR SCHOOL DROP-OFF":bb?"🫧 WATCH YOUR BUBBLE BATH":dc?"🏮 WATCH YOUR LANTERN FESTIVAL":ms?"🌧️ WATCH YOUR LOST AT SEA":fh?"🦭 WATCH YOUR 400 CLUB SEAL SHOW":hi?"🧜 WATCH YOUR 500 CLUB MOMENT":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST||CG?"Jay":w;sq?KS500.squid(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):sc?KS500.school(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):bb?KS500.bubble(w,S.score,DLBL,GUEST||CG?"":w):dc?KS500.deep(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):ms?KS500.lost(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):fh?KS500.seal(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):hi?KS500.play(w,S.score,DLBL,f,S.gold,undefined,(!GUEST&&!CG&&ROST[GRP])||[]):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";crossPost($("who").value).then(loadBoard)}else postScore();showCurve();endExtras();homeExtras();try{chFill()}catch(e){}$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
+  $("shareOut").style.display="none";$("copy").textContent="COPY";$("shareBtn").textContent="SHARE";{const w=GUEST?"":$("who").value,b5=$("k5again");const hi=S.score>=500,nT=p=>S.res.filter(r=>r.pts===p).length,sq=nT(60)>=5,sc=nT(30)>=5,fh=S.score>=400&&S.score<500,bb=nT(10)>=5,dc=nT(85)>=5,ms=nT(0)>=4,gd=nT(100)>=1;if(window.KS500)KS500.golds=nT(100);if(window.KS500)KS500.count=sq?nT(60):sc?nT(30):bb?nT(10):dc?nT(85):ms?nT(0):7;b5.style.display=window.KS500&&(hi||S.score<150||sq||sc||bb||dc||ms||fh||gd)&&(GUEST||w)?"block":"none";b5.textContent=sq?"🦑 WATCH YOUR SQUIDDING OUT":sc?"🐟 WATCH YOUR SCHOOL DROP-OFF":bb?"🫧 WATCH YOUR BUBBLE BATH":dc?"🏮 WATCH YOUR LANTERN FESTIVAL":ms?"🌧️ WATCH YOUR LOST AT SEA":fh?"🦭 WATCH YOUR 400 CLUB SEAL SHOW":hi?"🧜 WATCH YOUR 500 CLUB MOMENT":gd?"💍 WATCH YOUR SHRIMP WEDDING":"🐋 WATCH YOUR BEACHING";b5.onclick=()=>{if(!AC)audio();const f=GUEST||CG?"Jay":w;sq?KS500.squid(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):sc?KS500.school(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):bb?KS500.bubble(w,S.score,DLBL,GUEST||CG?"":w):dc?KS500.deep(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):ms?KS500.lost(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):fh?KS500.seal(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):hi?KS500.play(w,S.score,DLBL,f,S.gold,undefined,(!GUEST&&!CG&&ROST[GRP])||[]):gd?KS500.wed(w,S.score,DLBL,GUEST||CG?"":w,(!GUEST&&!CG&&ROST[GRP])||[]):KS500.beach(w,S.score,DLBL,GUEST||CG?"":w)}}if(S.posted&&!GUEST){$("saveMsg").textContent="Score saved to "+G.nm+" ✓";crossPost($("who").value).then(loadBoard)}else postScore();showCurve();endExtras();homeExtras();try{chFill()}catch(e){}$("end").scrollTop=0;show("end",true);show("hud",false);show("snd",false)}
 function copyText(txt,btn,done,box){const fall=()=>{if(box){box.value=txt;box.style.display="block";box.focus();box.select()}(btn.querySelector(".lbl")||btn).textContent="SELECT AND COPY BELOW"};try{navigator.clipboard.writeText(txt).then(()=>{(btn.querySelector(".lbl")||btn).textContent=done},fall)}catch(e){fall()}}
 $("guestLink").onclick=()=>copyText("Try today's krillst0ne dive: https://jaystone9.github.io/krillion-club/krillst0ne/guest/",$("guestLink"),"LINK COPIED ✓",$("shareOut"));
 /* GUEST APP WARNING (Dec 9, 2026, Jay: Mack's Home Screen icon was the guest app, so her Hot Rat Summer dives never saved). A phone that holds a group code but is running the guest version gets a banner on the title and results screens. In the Home Screen app it explains how to reinstall (delete the icon, open the copied link in Safari, Add to Home Screen); in a browser tab it just links to the group version. */
@@ -2482,7 +2482,112 @@ function lost(name,score,dive,face,others,surfY){kc4();
   LB.forEach((o,i)=>{if(!o.name)o.face=plainF(["#c8946f","#e0b08a","#8d5a3b","#f1c7a5"][i%4])});
   const need=LB.filter(o=>o.name);let j=0;const nx=()=>{if(j>=need.length){go();return}const o=need[j++];loadFace(o.name,()=>{o.face=faceC;nx()})};
   if(face)loadFace(face,()=>{lFace=faceC;nx()});else{lFace=plainF("#ff9a7a");nx()}}
-window.KS500={play,beach,squid,school,seal,bubble,deep,lost,eligible:(name,score)=>!!name&&(score>=500||score<150)};
+
+/* ---------- A KRILLST0NE (🦐 100) IN THE DIVE: THE SHRIMP WEDDING. The shrimp (with the player's face; plain for guests)
+   meets a gold shrimp at the surface and hearts pop. Down on the sand under a chuppah (kelp poles, a white canopy with
+   blue stripes, gold fringe and flowers) the two meet in the middle while the rest of the group watches from both sides
+   as little shrimp with their faces. They kiss, a big gold star appears overhead, the glass breaks, "MAZEL TOV!", and
+   everyone cheers. Plays when no other scene does (score scenes come first). ---------- */
+const TLG={meet:1.3,hearts:2.6,wipe:4.0,walk:4.6,under:6.6,kiss:7.6,star:7.8,glass:9.0,title:10.6,card:12.0,cont:12.8};
+let WG=[],PLAING=false,gFace=null,wConf=[];
+function musicG(){
+  [523,659,784,1047].forEach((f,i)=>tone(f,.5+i*.1,.3,"square",.05));
+  [[659,0],[784,.3],[880,.6],[784,1.0],[659,1.3]].forEach(([f,t])=>tone(f,TLG.meet+t,.4,"triangle",.07));
+  for(let i=0;i<6;i++)tone(988+i*60,TLG.hearts+i*.15,.18,"sine",.05);
+  noise(TLG.wipe-.2,.7,.12,"bandpass",400,1600);
+  /* a stately little processional */
+  const mel=[[392,0],[523,.5],[523,.85],[523,1.0],[392,1.5],[587,2.0],[494,2.35],[523,2.5],[659,3.0],[659,3.5],[587,3.85],[523,4.0],[494,4.35],[523,4.5]];
+  mel.forEach(([f,t])=>{tone(f,TLG.walk+t,.42,"triangle",.07);tone(f/2,TLG.walk+t,.42,"sine",.04)});
+  [[262,330,392],[294,370,440],[262,330,392]].forEach((c,i)=>c.forEach(f=>tone(f,TLG.walk+i*1.5,1.5,"sine",.025)));
+  tone(1319,TLG.kiss,.3,"sine",.07);tone(1568,TLG.kiss+.12,.4,"sine",.06);
+  [1047,1319,1568,2093,2637].forEach((f,i)=>tone(f,TLG.star+i*.07,1.4,"triangle",.04));
+  noise(TLG.glass,.25,.5,"highpass",3500);for(let i=0;i<8;i++)tone(2500+Math.random()*2500,TLG.glass+.02+Math.random()*.2,.06,"sine",.04);
+  [[523,659,784],[587,740,880],[659,831,988],[784,988,1175]].forEach((c,i)=>c.forEach(f=>tone(f,TLG.glass+.4+i*.2,i===3?1.2:.18,"square",.03)));
+  noise(TLG.glass+.3,2.6,.1,"bandpass",1400,1800);for(let i=0;i<16;i++){const t=TLG.glass+.3+Math.random()*2.4;tone(320+Math.random()*120,t,.35,"sine",.05,700+Math.random()*300)}for(let i=0;i<22;i++)noise(TLG.glass+.3+Math.random()*2.6,.05,.12,"highpass",2500);
+  [523,659,784,1047].forEach((f,i)=>tone(f,TLG.card+i*.13,i===3?.8:.25,"triangle",.05))}
+/* a shrimp at scale s; flip faces it left; the face stays unmirrored; crown = little flower crown */
+function shrimpAt(x,y,s,face,gold,flip,T,crown,rot){const fr=(Math.floor(T*5)&1)+((Math.floor(T*2.2)&1)<<1);cx.save();cx.translate(Math.round(x),Math.round(y));if(rot)cx.rotate(rot);cx.scale(s,s);
+  cx.save();if(flip)cx.scale(-1,1);cx.drawImage(SH[fr][gold?1:0],-9,-7);cx.restore();
+  const fx=flip?0:-10;if(face)cx.drawImage(face,fx,-6,10,10);
+  if(crown){const cx0=flip?5:-5;[["#ff6b8b",-4],["#ffffff",-2],["#ffcf3a",0],["#ffffff",2],["#ff6b8b",4]].forEach(([c,o])=>{cx.fillStyle=c;cx.fillRect(cx0+o-1,-8,2,2)});cx.fillStyle="#3a8a4a";cx.fillRect(cx0-5,-7,10,1)}
+  cx.restore()}
+function chuppah(x,fl,T){const q=P,h=34*q,hw=20*q;
+  for(const s of[-1,1]){R(x+s*hw-q,fl-h,2*q,h,"#2f6a3c");R(x+s*hw-q,fl-h,q,h,"#3f8a4c");for(let j=4;j<34;j+=7)R(x+s*hw+(j%2?q:-2*q),fl-j*q,2*q,q,"#4fae5a")}
+  const top=fl-h-2*q;for(let i=-22;i<=22;i++){const sag=Math.sin((i+22)/44*Math.PI)*2*q;R(x+i*q,top+sag,q,4*q,i%6===0||i%6===1?"#5a8fd8":"#f4f1ee");R(x+i*q,top+sag+4*q,q,q,i%2?"#ffcf3a":"#e8b020")}
+  R(x-22*q,top-q,44*q,q,"#d8d4cc");
+  for(const s of[-1,1])[["#ff6b8b",0,0],["#ffffff",2,-1],["#ff9ab8",1,2],["#ffcf3a",-1,1]].forEach(([c,a,b])=>R(x+s*hw+a*q-q,top-2*q+b*q,2*q,2*q,c))}
+function star5(x,y,r,rot,c){cx.beginPath();for(let i=0;i<10;i++){const a=rot-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}cx.closePath();cx.fillStyle=c;cx.fill()}
+function frameG(now){
+  if(!open)return;
+  const dt=Math.min(.05,(now-last)/1000||0);last=now;const T=Math.max(0,(now-t0)/1000),q=P;cx.imageSmoothingEnabled=false;const SK=RM?0:1;
+  const surf=H*.6+S0OFF*Math.exp(-2.6*(T+.03)),under=T>=TLG.wipe+.3,fl=H*.74,cxm=W/2,SS=Math.max(4,P*1.15);
+  if(once("wipe",T>=TLG.wipe))flash=.9;
+  if(once("kiss",T>=TLG.kiss)){for(let i=0;i<16;i++){const a=Math.random()*6.283,v=60+Math.random()*120;sparks.push({x:cxm,y:fl-14*q,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,l:1.2,c:"#ff6b8b",g:30,h:1})}}
+  if(once("star",T>=TLG.star)){flash=.4;rings.push({x:cxm,y:fl-56*q,t0:now,T:900,R:60*q/4,c:"#ffcf3a"})}
+  if(once("glass",T>=TLG.glass)){shake=7*SK;for(let i=0;i<24;i++){const a=-Math.PI*Math.random(),v=80+Math.random()*200;sparks.push({x:cxm,y:fl,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.8,c:["#e9f5ff","#bfe2ff","#ffffff"][i%3],g:500})}}
+  if(T>TLG.glass&&T<TLG.cont+2&&Math.random()<dt*28)wConf.push({x:Math.random()*W,y:-8,vx:(Math.random()-.5)*50,vy:70+Math.random()*80,c:["#ffcf3a","#ff6b8b","#8ff0d8","#ffffff","#5a8fd8"][Math.random()*5|0]});
+  if(once("end",T>TLG.cont)){skip.style.display="none";cont.style.display="block"}
+  cx.save();if(shake>.3){cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=Math.pow(.02,dt)}
+  if(!under){
+    let g=cx.createLinearGradient(0,surf-H*.8,0,surf);g.addColorStop(0,"#2b2a52");g.addColorStop(.55,"#b65a7c");g.addColorStop(1,"#ffb37a");cx.fillStyle=g;cx.fillRect(-20,-20,W+40,surf+20);
+    drawSun({x:W*.74,y:surf+4,r:30},T,0,null,T>=TLG.hearts,false);
+    g=cx.createLinearGradient(0,surf,0,H);g.addColorStop(0,col(0));g.addColorStop(1,col((H-surf)/GPM));cx.fillStyle=g;cx.fillRect(-20,surf,W+40,H-surf+20);for(let x=0;x<W;x+=q){const y=surf+Math.round(Math.sin(x*.045+T*3))*q;blk(x,y-q,"#bfeee6")}
+    const u=eo(cl((T-TLG.meet)/1.2)),px=lerp(W/2,W*.38,u),gx=lerp(W+60,W*.62,u),bob=Math.sin(T*2)*4;
+    shrimpAt(px,surf+bob,3,gFace,false,true,T,false,0);shrimpAt(gx,surf-bob,3,null,true,false,T,false,0);
+    if(T>=TLG.hearts){for(let i=0;i<3;i++){const ph=((T-TLG.hearts)*.8+i/3)%1,hx=W/2+Math.sin(ph*9+i)*10,hy=surf-30-ph*80;cx.globalAlpha=1-ph;txt("♥",hx,hy,18+i*4,"#ff6b8b");cx.globalAlpha=1}}}
+  else{
+    /* under the sea: sand, kelp, the chuppah */
+    let g=cx.createLinearGradient(0,0,0,fl);g.addColorStop(0,"#0f4a5a");g.addColorStop(1,"#1a6a72");cx.fillStyle=g;cx.fillRect(-20,-20,W+40,fl+20);
+    for(let i=0;i<5;i++){cx.fillStyle="rgba(200,240,236,.05)";cx.beginPath();const bx=W*(.1+i*.2)+Math.sin(T*.4+i)*20;cx.moveTo(bx,0);cx.lineTo(bx+40,0);cx.lineTo(bx+90,fl);cx.lineTo(bx+20,fl);cx.fill()}
+    for(let k=0;k<9;k++){const kx=hash(k,71)*W,kh=(18+hash(k,72)*30)*q;for(let j=0;j<kh;j+=q)R(kx+Math.sin(T*1.2+j*.05+k)*q*2,fl-j,q,q,j%(4*q)?"#2f6a3c":"#3f8a4c")}
+    R(-20,fl,W+40,H-fl+20,"#c9a46a");for(let i=0;i<60;i++)R(hash(i,81)*W,fl+hash(i,82)*(H-fl),q,q*.6,"#b08850");
+    chuppah(cxm,fl,T);
+    /* the couple walks in, meets in the middle, kisses */
+    const w=eo(cl((T-TLG.walk)/(TLG.under-TLG.walk))),lean=T>=TLG.kiss-.4&&T<TLG.kiss+.8?eo(cl((T-TLG.kiss+.4)/.4))*(1-cl((T-TLG.kiss-.4)/.4)):0,gap=lerp(W*.5,9*SS,w)-lean*3*SS;
+    const hop=T>=TLG.glass?Math.abs(Math.sin((T-TLG.glass)*7))*2*SS*Math.max(0,1-(T-TLG.glass)/2.5):0;
+    shrimpAt(cxm-gap,fl-5*SS-hop+Math.sin(T*6)*q*(1-w),SS,gFace,false,true,T,true,0);shrimpAt(cxm+gap,fl-5*SS-hop+Math.sin(T*6+1)*q*(1-w),SS,null,true,false,T,true,0);
+    if(T>=TLG.kiss&&T<TLG.kiss+.9){const k=cl((T-TLG.kiss)/.15);cx.globalAlpha=1-cl((T-TLG.kiss-.6)/.3);txt("♥",cxm,fl-14*SS-k*10,26,"#ff6b8b");cx.globalAlpha=1}
+    /* the glass */
+    if(T<TLG.glass){R(cxm-q,fl-3*q,2*q,3*q,"rgba(220,240,255,.8)");R(cxm-1.5*q,fl-q,3*q,q,"rgba(220,240,255,.8)")}
+    /* the gold star */
+    if(T>=TLG.star){const k=eo(cl((T-TLG.star)/.6)),sy=fl-56*q+Math.sin(T*1.5)*q,sr=10*q*k;cx.save();cx.globalAlpha=.25;cx.fillStyle="#ffcf3a";for(let i=0;i<10;i++){const a=T*.4+i*Math.PI/5;cx.beginPath();cx.moveTo(cxm,sy);cx.lineTo(cxm+Math.cos(a-.08)*sr*3,sy+Math.sin(a-.08)*sr*3);cx.lineTo(cxm+Math.cos(a+.08)*sr*3,sy+Math.sin(a+.08)*sr*3);cx.fill()}cx.restore();
+      star5(cxm+2,sy+2,sr,T*.3*(1-k)+0,"#7a4a00");star5(cxm,sy,sr,0,"#ffcf3a");star5(cxm-sr*.12,sy-sr*.12,sr*.5,0,"#fff3b0")}
+    /* the guests */
+    const n=WG.length,L=WG.filter((_,i)=>i%2===0),Rg=WG.filter((_,i)=>i%2===1),gs=Math.max(2,P*.55);
+    for(const[arr,side]of[[L,-1],[Rg,1]])arr.forEach((o,k)=>{const span=Math.max(10,W/2-26*q-W*.05),u=arr.length>1?k/(arr.length-1):.5,x=side<0?W*.05+span*u*.9+12*gs:W-(W*.05+span*u*.9+12*gs),row=k%2,y=fl+(row?16:7)*q,ch=T>=TLG.glass?Math.abs(Math.sin((T-TLG.glass)*8+k))*3*gs:0;
+      shrimpAt(x,y-ch,gs,o.face,false,side<0,T+k,false,0);o.x=x;o.y=y-ch});
+    for(const c of wConf){c.x+=c.vx*dt;c.y+=c.vy*dt;R(c.x,c.y,q,q,c.c)}wConf=wConf.filter(c=>c.y<H+10)}
+  for(const r of rings){const u=(now-r.t0)/r.T;if(u<0||u>1)continue;cx.strokeStyle=r.c;cx.globalAlpha=1-u;cx.lineWidth=q;cx.beginPath();cx.arc(r.x,r.y,r.R*eo(u)*3,0,7);cx.stroke();cx.globalAlpha=1}rings=rings.filter(r=>now-r.t0<r.T);
+  for(const p of sparks){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;if(p.l>0){if(p.h)txt("♥",p.x,p.y,12,p.c);else blk(p.x,p.y,p.c,Math.max(2,q*.8))}}sparks=sparks.filter(p=>p.l>0);
+  if(flash>.01){cx.fillStyle="rgba(255,246,220,"+flash.toFixed(3)+")";cx.fillRect(-30,-30,W+60,H+60);flash*=Math.pow(.02,dt)}
+  cx.restore();
+  /* words */
+  const NU=NAME.toUpperCase(),hudA=cl(T/.4)*(1-cl((T-2.9)/.4)),ng=Math.max(1,(window.KS500&&KS500.golds)||1);
+  if(hudA>0){cx.globalAlpha=hudA;txt("KRILLST0NE #"+DIVE+(NU?" · "+NU:""),W/2,30,13,"#fff1dc","center",1);txt(String(SCORE),W/2,74,44,"#ffcf3a","center",1);txt(ng>1?ng+" KRILLST0NES!":"A KRILLST0NE!",W/2,106,13,"#fff1dc","center",1);cx.globalAlpha=1}
+  if(!under&&T>=TLG.hearts&&T<TLG.wipe){const a=cl((T-TLG.hearts)/.3);cx.globalAlpha=a;txt("LOVE AT FIRST SIGHT",W/2,H*.3,Math.min(22,Math.max(15,W*.05)),"#ffd6e8","center",1);cx.globalAlpha=1}
+  if(T>=TLG.glass&&T<TLG.title+.3){const k=cl((T-TLG.glass)/.2),a=cl((TLG.title+.3-T)/.3),s=1+.4*(1-k);cx.globalAlpha=a;cx.save();cx.translate(W/2,H*.16);cx.scale(s,s);txt("MAZEL TOV!",0,0,Math.min(46,Math.max(28,W*.1)),"#ffcf3a","center",1);cx.restore();cx.globalAlpha=1}
+  if(WG.length&&T>TLG.glass+.4&&T<TLG.cont+2&&once("ch"+Math.floor(T/.4),true)){const o=WG[Math.random()*WG.length|0];if(o.x)WG.ch={o,t:T,s:["WOO!","MAZEL TOV!","YAY!","L'CHAIM!",NAME?"GO "+NAME.toUpperCase()+"!":"BRAVO!"][Math.random()*5|0]}}
+  if(WG.ch&&T-WG.ch.t<.9){const c=WG.ch;cx.globalAlpha=cl((c.t+.9-T)/.25);txt(c.s,Math.min(W-50,Math.max(50,c.o.x)),c.o.y-26-(T-c.t)*16,Math.max(11,Math.min(14,W*.032)),"#ffffff","center",1);cx.globalAlpha=1}
+  if(T>=TLG.title&&T<TLG.card+.4){const k=cl((T-TLG.title)/.3),a=cl((TLG.card+.4-T)/.4),big=Math.min(48,Math.max(28,W*.1));cx.globalAlpha=a*k;txt("JUST MARRIED",W/2,H*.16,big,"#ffcf3a","center",1);txt("A KRILLST0NE LOVE STORY",W/2,H*.16+big*.5+16,Math.min(14,Math.max(11,W*.032)),"#ffffff","center",1);cx.globalAlpha=1}
+  if(T>TLG.card){const a=cl((T-TLG.card)/.4),pw=Math.min(320,W-32),ph=96,px=(W-pw)/2,py=H*.08;cx.globalAlpha=a;
+    cx.fillStyle="#000";cx.fillRect(px+5,py+5,pw,ph);cx.fillStyle="rgba(30,20,10,.94)";cx.fillRect(px,py,pw,ph);cx.strokeStyle="#ffcf3a";cx.lineWidth=2;cx.strokeRect(px+1,py+1,pw-2,ph-2);
+    if(NU){txt(NU,W/2,py+26,NU.length>9?24:30,"#ffcf3a");txt("JUST MARRIED",W/2,py+56,15,"#e9f5f2")}else{txt("JUST MARRIED",W/2,py+26,28,"#ffcf3a");txt("A KRILLST0NE LOVE STORY",W/2,py+56,13,"#e9f5f2")}
+    txt(SCORE+" · KRILLST0NE #"+DIVE,W/2,py+78,13,"#e0c890");cx.globalAlpha=1}
+  raf=requestAnimationFrame(frameG)}
+function wed(name,score,dive,face,others,surfY){
+  if(open)return;S0OFF=0;PLAING=!face;NAME=name;SCORE=score;DIVE=dive;GOLD=false;open=true;
+  fired={};sparks=[];rings=[];fishes=[];labels=[];notes=[];wConf=[];flash=0;shake=0;
+  size();if(typeof surfY==="number"&&isFinite(surfY))S0OFF=Math.max(-H*.6,Math.min(H*.4,surfY-H*.6));skip.style.display="block";cont.style.display="none";
+  cv.style.filter="";cv.style.transform="";k5b.classList.remove("show");
+  let opp=PLAING?[]:(others||[]).filter(n=>n&&n!==name&&n!==face).slice(0,7);if(!opp.length)opp=["","","",""];
+  WG=opp.map((nm,i)=>({i,name:nm,face:null}));WG.ch=null;
+  const go=()=>{if(!open)return;
+    try{if(typeof AC!=="undefined"&&AC&&MG){if(AC.state==="suspended")AC.resume();if(!NZ){const n=AC.sampleRate;NZ=AC.createBuffer(1,n,n);const q=NZ.getChannelData(0);for(let i=0;i<n;i++)q[i]=Math.random()*2-1}OUT=AC.createGain();OUT.gain.value=.7;OUT.connect(MG);B=AC.currentTime+.03}}catch(e){OUT=null}
+    t0=performance.now()+30;last=t0;if(OUT)musicG();timers=[];
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(frameG);ov.classList.add("on");ov.setAttribute("aria-hidden","false")};
+  const need=WG.filter(o=>o.name);let j=0;const nx=()=>{if(j>=need.length){go();return}const o=need[j++];loadFace(o.name,()=>{o.face=faceC;nx()})};
+  if(face)loadFace(face,()=>{gFace=faceC;nx()});else{gFace=null;nx()}}
+window.KS500={play,beach,squid,school,seal,bubble,deep,lost,wed,eligible:(name,score)=>!!name&&(score>=500||score<150)};
 })();
 </script>
 </body>
