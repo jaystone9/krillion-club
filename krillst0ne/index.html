@@ -398,7 +398,10 @@ const BEAR=[[0,150,"Shallows. Plenty of ocean left."],[151,250,"Reef. Swimming w
 /* one dive a day, rolling over at midnight Pacific. Dive #1 is LAUNCH; each day is its own file, dives/N.dat. */
 const LAUNCH="2026-11-13";
 const TODAY=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles"}).format(new Date());
-const TODAY_N=Math.round((Date.parse(TODAY)-Date.parse(LAUNCH))/864e5)+1;
+const REAL_N=Math.round((Date.parse(TODAY)-Date.parse(LAUNCH))/864e5)+1;
+/* PRIVATE EARLY ACCESS (Jay's phone only): opening the game once with #earlyN (N = tomorrow's dive number) remembers N on this device. While N is exactly tomorrow's number the device plays tomorrow's dive early, read from its temporary copy at dive -N; at midnight it simply becomes today's dive. */
+const EARLY=(()=>{try{const m=/early(\d+)/i.exec(location.hash);if(m)localStorage.setItem("krillst0ne-early",m[1]);return (+localStorage.getItem("krillst0ne-early")||0)===REAL_N+1}catch(e){return false}})();
+const TODAY_N=EARLY?REAL_N+1:REAL_N;
 /* PAST DIVES REPLAY: #replayN (#guest-replayN on the guest link) replays an earlier dive. Only once today's dive is finished on this device, and never today's dive (no redos). Replays stay on the device: nothing goes to the board, the trackers or the plays curve. */
 const DONE_ON=n=>["","guest-"].some(p=>{try{const s=JSON.parse(localStorage.getItem("krillst0ne-"+p+"dive-"+n)||"null");return !!(s&&Array.isArray(s.res)&&s.res.length>=7)}catch(e){return false}});
 const REP=(()=>{const m=/replay(\d+)/i.exec(location.hash),n=m?+m[1]:0;if(n>=1&&n<TODAY_N&&DONE_ON(TODAY_N))return n;if(m)try{history.replaceState(null,"",location.pathname+location.search+(/^#guest/i.test(location.hash)?"#guest":""))}catch(e){}return 0})();
@@ -449,7 +452,7 @@ function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1797096536";
+const BUILD="1797307867";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
@@ -1122,7 +1125,7 @@ function restore(){let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||"nul
 (async function boot(){$("begin").disabled=true;$("begin").textContent="LOADING THE DIVE…";
   const dec=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim().split("").reverse().join("")),c=>c.charCodeAt(0))));
   /* today's dive comes from the store, which only releases a dive once its day has started in Pacific time; older builds fall back to a file */
-  try{const j=await (await fetch(SBASE+"krillst0ne_dives?dive=eq."+DIVE_N+"&select=data",{headers:{apikey:SBK}})).json();if(Array.isArray(j)&&j[0])setDay(dec(j[0].data))}catch(e){}
+  try{const j=await (await fetch(SBASE+"krillst0ne_dives?dive=eq."+(EARLY?-DIVE_N:DIVE_N)+"&select=data",{headers:{apikey:SBK}})).json();if(Array.isArray(j)&&j[0])setDay(dec(j[0].data))}catch(e){}
   if(!DAY)try{const r=await fetch("dives/"+DIVE_N+".dat",{cache:"no-store"});if(r.ok){const t=await r.text();if(t&&t.trim()[0]!=="<")setDay(dec(t))}}catch(e){}
   if(!DAY){noDive();return}
   $("begin").disabled=false;$("begin").textContent="▼ DROP IN ▼";restore();checkRemote()})();
