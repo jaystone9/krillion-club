@@ -416,7 +416,8 @@ if(XMAS){const SM=["...kkkk...","...kkkk...","..kkkkkk..","...wwww...","..wkwwkw
   document.querySelectorAll("h1 em, .top strong em").forEach(e=>{e.innerHTML=svg;e.classList.add("snowman");e.setAttribute("aria-label","0")})}
 let DAY=null,INDEX=[];const NUM="#"+String(DIVE_N).padStart(3,"0");
 function norm(s){return s.toLowerCase().replace(/đ/g,"d").replace(/ø/g,"o").replace(/ł/g,"l").replace(/ß/g,"ss").replace(/æ/g,"ae").replace(/œ/g,"oe").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," and ").replace(/['’.]/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/^(the|a|an) /,"")}
-function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const p=[];for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){let d=p[0];p[0]=i;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,d+(a[i-1]===b[j-1]?0:1));d=t}}return p[b.length]}
+/* typo distance: one wrong, missing or extra letter, or two letters swapped ("hte"), each counts as 1 */
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const r=[];for(let i=0;i<=a.length;i++){r[i]=[i];for(let j=1;j<=b.length;j++)r[i][j]=i?0:j}for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){let v=Math.min(r[i-1][j]+1,r[i][j-1]+1,r[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,r[i-2][j-2]+1);r[i][j]=v}return r[a.length][b.length]}
 function setDay(d){DAY=d;INDEX=d.map(r=>{const list=[];for(const pts of ORDER){for(const ent of (r.t[pts]||"").split(";").filter(Boolean)){const al=ent.split("|");const name=al[0];for(const a of al)list.push({k:norm(a),name,pts})}}return list})}
 const LEAD=/^(long haired|longhaired|short haired|shorthaired|wire haired|wirehaired|smooth haired|rough haired|curly haired|long coated|smooth coated|rough coated|miniature|mini|toy|teacup|standard|giant|dwarf|baby|purebred) /;
 function findAnswer(round,raw){let k=norm(raw);if(!k)return null;let m=findCore(round,k);
@@ -434,25 +435,19 @@ function findCore(round,k){const L=INDEX[round];const sing=x=>x.replace(/s$/,"")
   const bk=bare(ck);if(bk.length>=3){m=L.find(e=>bare(canon(e.k))===bk);if(m)return m}
   /* "Manx cat", "Brie cheese", "Nile river": a trailing category word is not a miss */
   const tk=trail(ck);if(tk!==ck&&tk.length>=3){m=L.find(e=>e.k===tk||trail(canon(e.k))===tk);if(m)return m}
-  const max=ck.length>=13?3:ck.length>=8?2:ck.length>=4?1:0;
-  if(max){let best=null,bd=9,tie=false;for(const e of L){const ce=canon(e.k);const d=Math.min(lev(ck,ce),lev(tk,trail(ce)));if(d<bd){bd=d;best=e;tie=false}else if(d===bd&&best&&e.name!==best.name)tie=true}
+  /* typo fixes only (Dec 16, Jay: less suggestive, fewer accidental deep cuts): 5 to 9 letters allow one slip, 10 or more allow two, under 5 none; the first letter has to match, so a different real word ("oryx", "hardon") is not turned into a listed answer */
+  const max=ck.length>=10?2:ck.length>=5?1:0;
+  if(max){let best=null,bd=9,tie=false;for(const e of L){const ce=canon(e.k);if(ce[0]!==ck[0])continue;const d=Math.min(lev(ck,ce),lev(tk,trail(ce)));if(d<bd){bd=d;best=e;tie=false}else if(d===bd&&best&&e.name!==best.name)tie=true}
     if(bd<=max&&!tie)return Object.assign({fuzzy:true},best)}
   m=loose(L,ck);return m?Object.assign({fuzzy:true},m):null}
-/* forgiving last resort, always shown to the player to confirm: same words in another order ("blue russian"),
-   a listed answer inside what was typed ("orions belt" for Orion, "pho soup with beef" for Pho),
-   or what was typed being a clear, unambiguous part of one listed answer ("bun bo" for Bun bo Hue) */
-function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,""):w),T=tok(ck),ts=" "+T.join(" ")+" ";if(ck.length<4)return null;
-  const srt=T.slice().sort().join(" ");let m=L.find(e=>tok(canon(e.k)).sort().join(" ")===srt);if(m)return m;
-  let best=null,bl=0,tie=false;for(const e of L){const E=tok(canon(e.k)),es=E.join(" ");if(es.length<3||T.length-E.length>3||T.length<=E.length)continue;if(ts.includes(" "+es+" ")){if(es.length>bl){best=e;bl=es.length;tie=false}else if(es.length===bl&&e.name!==best.name)tie=true}}
-  if(best&&!tie)return best;
-  if(T.join(" ").length<5)return null;const hits=new Set();let h=null;for(const e of L){const es=" "+tok(canon(e.k)).join(" ")+" ";if(es.includes(ts)){hits.add(e.name);h=e}}
-  /* only when what was typed starts the answer or is at least half of it: "bun bo" for Bun bo Hue, but not a bare "shrimp" for Drunken shrimp (Dec 11) */
-  if(hits.size!==1)return null;const hs=" "+tok(canon(h.k)).join(" ")+" ";return hs.startsWith(ts)||(ts.length-2)*2>=hs.length-2?h:null}
+/* last resort, shown to the player to confirm: the same words in another order ("blue russian" for Russian Blue). Partial answers and answers buried in longer text no longer count (Dec 16): they handed players deep cuts they never meant */
+function loose(L,ck){const tok=x=>x.split(" ").map(w=>w.length>3?w.replace(/s$/,""):w),T=tok(ck);if(ck.length<4||T.length<2)return null;
+  const srt=T.slice().sort().join(" "),hits=new Set();let m=null;for(const e of L){if(tok(canon(e.k)).sort().join(" ")===srt){hits.add(e.name);m=e}}return hits.size===1?m:null}
 /*DATA-END*/
 
 const $=id=>document.getElementById(id);
 /* guest mode (#guest): the same daily dive for anyone, with no Club name and nothing saved to the Club board */
-const BUILD="1797349848";
+const BUILD="1797442434";
 /* phones can hold on to an old copy of this page; if a newer build is live, load it (only from the title screen, never mid-dive) */
 (async()=>{try{const v=(await (await fetch(new URL("version.txt",document.baseURI).href+"?"+Date.now(),{cache:"no-store"})).text()).trim();if(/^\d+$/.test(v)&&+v>+BUILD&&new URLSearchParams(location.search).get("v")!==v&&(typeof S==="undefined"||S.phase==="title"||S.res.length>=7)){const q=new URLSearchParams(location.search);q.set("v",v);location.replace(location.pathname+"?"+q.toString()+location.hash)}}catch(e){}})();
 /* Club devices only: the name list and the Club board are for the eight players. A device becomes a Club device by opening the Club link (?club=CODE) or typing the Club code once; everyone else is a guest. Devices that already finished Club dive #1 are let in. */
