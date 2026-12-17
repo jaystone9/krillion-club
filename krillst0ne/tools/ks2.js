@@ -1,0 +1,18 @@
+/* ks2.js - hand + Wikidata dive builder helpers (Dec 16, 2026).
+   Load in a jaystone9.github.io tab:
+     eval(await (await fetch("/krillion-club/krillst0ne/tools/ks2.js")).text())
+   Spec for ASM: {q, g, p10:"A|alias;B", t30:"...", x60:"...", x85:"...", gem:"...", auto:[labels ranked best first], n60:220}
+   Entries containing "? no" or "? dup" are skipped. Leading The/A/An/Your/Off get a stripped alias.
+   Then: const M=await MK(D); M.findAnswer(i, typed) to test; await UP(n, D) stages key dive-N-newNa
+   (promote with the Supabase MCP, guarded by the sha prefix it prints). */
+window.WD=async(q)=>{const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{headers:{Accept:'application/sparql-results+json'}});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,300));return (await r.json()).results.bindings};
+window.dd=(rows)=>{const m=new Map();for(const b of rows){const l=b.l.value.replace(/\s*\(.*?\)\s*$/,'').trim(),k=l.toLowerCase();const s=b.sl?+b.sl.value:0;if(/^Q\d+$/.test(l))continue;const o=m.get(k);if(!o||o.sl<s)m.set(k,{l,sl:s,p:b.pl?b.pl.value:(o&&o.p)||''})}return [...m.values()].sort((a,b)=>b.sl-a.sl)};
+window.NZ=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9 ]/g,'').replace(/^the /,'').replace(/\s+/g,'').replace(/(es|s)$/,'');
+window.clean=e=>{if(!e||/\?\s*no\b|\? dup|\?\s*$/.test(e))return null;let a=e.split('|').map(x=>x.trim()).filter(Boolean);a=a.map(x=>x.replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+/g,' ').trim()).filter(x=>x&&!/[;|]/.test(x));if(!a.length)return null;const out=[];const push=x=>{if(x&&!out.includes(x))out.push(x)};for(const x of a){push(x);const m=/^(The|A|An|Your|Off) (.+)$/i.exec(x);if(m)push(m[2])}return out};
+window.ASM=(spec)=>{const seen=new Set();const T={"10":[],"15":[],"30":[],"60":[],"85":[],"100":[]};const add=(tier,e)=>{const a=clean(e);if(!a)return;const keep=a.filter(x=>!seen.has(NZ(x)));if(!keep.length)return;keep.forEach(x=>seen.add(NZ(x)));T[tier].push(keep.join('|'))};
+add("100",spec.gem);(spec.p10||'').split(';').forEach(e=>add("10",e));(spec.t30||'').split(';').forEach(e=>add("30",e));const auto=spec.auto||[];let i=0;
+(spec.x60||'').split(';').forEach(e=>add("60",e));const tgt=spec.n60||220;while(T["60"].length<tgt&&i<auto.length)add("60",auto[i++]);
+(spec.x85||'').split(';').forEach(e=>add("85",e));for(;i<auto.length;i++)add("85",auto[i]);
+const t={};for(const k in T)t[k]=T[k].join(';');return {q:spec.q,g:spec.g,notes:{},t,_n:Object.fromEntries(Object.entries(T).map(([k,v])=>[k,v.length]))}};
+window.UP=async(n,D)=>{const ENC=btoa(unescape(encodeURIComponent(JSON.stringify(D)))).split('').reverse().join('');const html=await (await fetch('/krillion-club/krillst0ne/index.html')).text();const SB=/SBASE\s*=\s*"([^"]+)"/.exec(html)[1],SK=/SBK\s*=\s*"([^"]+)"/.exec(html)[1];const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ENC));const sha=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');const r=await fetch(SB+'krillst0ne_stage',{method:'POST',headers:{apikey:SK,Authorization:'Bearer '+SK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({key:'dive-'+n+'-new'+n+'a',data:ENC})});return r.status+' len '+ENC.length+' sha '+sha.slice(0,12)};
+window.MK=async(D)=>{const src=await (await fetch("/krillion-club/krillst0ne/index.html?"+Date.now())).text();const a=src.indexOf("function norm"),b=src.indexOf("/*DATA-END*/");return new Function("D","let DAY,INDEX;const ORDER=[10,15,30,60,85,100];"+src.slice(a,b)+";setDay(D);return {findAnswer};")(D)};
